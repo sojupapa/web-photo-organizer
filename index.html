@@ -132,6 +132,9 @@ select.btn option{background:#0b1230}
 .pick span{font-size:13px;color:var(--dim);line-height:1.55;display:block;margin-top:2px}
 .pick .badge{display:inline-block;width:auto;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--green);color:#04241a;vertical-align:2px;margin-left:6px}
 .badge.warn{background:var(--amber);color:#3a2400}
+.zip-steps{display:block;margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(4,36,26,.45);
+  border:1px solid rgba(52,211,153,.35);color:#d1fae5!important;font-size:13px;line-height:1.75}
+.zip-steps b{color:#fff}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .note{border-radius:13px;padding:12px 14px;font-size:13.5px;line-height:1.65;margin-top:12px}
 .note.amber{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.4);color:#fde68a}
@@ -266,20 +269,29 @@ input[type=file]{display:none}
       <h2>사진 고르기</h2>
       <p>사진의 <b>위치(GPS)와 날짜</b>만 이 기기 안에서 읽어요. 사진은 어디에도 <b>업로드되지 않아요.</b></p>
       <div class="pick-grid">
-        <button class="pick hot" id="pickFileApp">
+        <button class="pick hot" id="pickZip">
+          <span class="ico">🗜️</span>
+          <span><b>ZIP 압축 파일로 가져오기<span class="badge">Galaxy 가장 확실</span></b>
+          <span>Galaxy는 사진첩이든 파일 앱이든, 브라우저로 사진을 넘길 때 <b>위치(GPS)를 지워서</b> 줘요. 하지만 ZIP 파일 안의 원본은 지워지지 않아요. 이 페이지가 ZIP을 이 기기 안에서 풀어 원본 위치를 그대로 읽어요.</span>
+          <span class="zip-steps"><b>①</b> 내 파일 앱 → <b>내장 저장공간 → DCIM → Camera</b><br>
+          <b>②</b> 사진 길게 눌러 선택 → <b>전체 선택</b> (영상은 빼도 돼요)<br>
+          <b>③</b> 오른쪽 위 <b>⋮ → 압축</b> 눌러 ZIP 만들기<br>
+          <b>④</b> 이 버튼을 눌러 만들어진 <b>.zip 파일</b> 선택</span></span>
+        </button>
+        <button class="pick" id="pickFileApp">
           <span class="ico">🗂️</span>
-          <span><b>파일 앱으로 선택 (위치 유지)<span class="badge">Galaxy 추천</span></b>
-          <span>내 파일 앱이 열려요. <b>내장 저장공간 → DCIM → Camera</b>에서 사진을 골라주세요. 위치 정보가 그대로 살아 있어요. 영상은 자동으로 걸러져요.</span></span>
+          <span><b>파일 앱으로 선택<span class="badge warn">Galaxy는 위치 지워짐</span></b>
+          <span>내 파일 앱에서 <b>DCIM → Camera</b> 원본을 직접 골라도, Galaxy가 브라우저에 넘기는 순간 위치를 지우는 경우가 확인됐어요. 위치가 안 읽히면 위의 ZIP 방식을 쓰세요.</span></span>
         </button>
         <button class="pick" id="pickAlbum">
           <span class="ico">🖼️</span>
           <span><b>사진첩에서 선택<span class="badge warn">위치 지워질 수 있음</span></b>
-          <span>안드로이드 사진 선택창은 보안 때문에 위치를 지워서 넘기는 경우가 많아요. 위치가 안 읽히면 위의 파일 앱 방식을 쓰세요.</span></span>
+          <span>안드로이드 사진 선택창은 보안 때문에 위치를 지워서 넘겨요. 날짜만으로 정리할 때 쓰세요.</span></span>
         </button>
         <button class="pick" id="pickFolder">
           <span class="ico">💻</span>
           <span><b>컴퓨터 폴더 통째로 선택</b>
-          <span>PC에서 사진 폴더 하나를 고르면 안의 사진을 전부 읽어요. 하위 폴더까지 포함해요.</span></span>
+          <span>PC에서 사진 폴더 하나를 고르면 안의 사진을 전부 읽어요. 하위 폴더까지 포함하고, 위치도 그대로 살아 있어요.</span></span>
         </button>
       </div>
       <div id="loadWrap">
@@ -295,22 +307,23 @@ input[type=file]{display:none}
       <div id="diagOut"></div>
 
       <details id="galaxyGuide">
-        <summary>Galaxy에서 위치가 안 읽힐 때 — 꼭 확인하세요</summary>
-        <p><b>왜 이런 일이 생기나요?</b> 안드로이드는 앱이 사진 위치를 읽으려면 별도 권한(<code>ACCESS_MEDIA_LOCATION</code>)이 필요해요. 사진 선택창(포토 피커)으로 고른 사진은 이 권한이 없어서 <b>위치 정보가 지워진 사본</b>이 넘어와요. 갤럭시 갤러리에서는 위치가 보여도, 브라우저가 받는 파일에는 없을 수 있는 이유예요.</p>
-        <h3>해결 방법 (순서대로)</h3>
+        <summary>Galaxy에서 위치가 안 읽히는 이유와 해결법</summary>
+        <p><b>휴대폰 보안 설정을 잘못 건드린 게 아니에요.</b> 안드로이드는 앱이 사진 위치를 읽으려면 별도 권한(<code>ACCESS_MEDIA_LOCATION</code>)이 필요한데, 브라우저는 이 권한을 받지 못해요. 그래서 사진첩으로 고르든 <b>내 파일 앱으로 원본을 직접 고르든</b>, Galaxy가 브라우저에 넘기는 사진 사본에서는 <b>위치(GPS)만 지워져</b> 있어요. 갤러리에서는 위치가 보여도 브라우저가 받는 파일에는 없는 이유예요. 브라우저 권한 설정에서 위치·사진을 허용해도 이 삭제는 막을 수 없어요.</p>
+        <h3>해결법 — ZIP으로 가져오기 (가장 확실)</h3>
         <ol>
-          <li><b>파일 앱으로 선택 (위치 유지)</b> 버튼을 누르세요. 사진첩이 아니라 <b>내 파일</b> 앱이 열려야 해요.</li>
-          <li><b>내장 저장공간 → DCIM → Camera</b> 폴더로 들어가세요. 스크린샷·다운로드 폴더가 아니라 카메라 원본 폴더예요.</li>
-          <li>사진을 길게 눌러 선택 모드로 바꾼 뒤, 위쪽 <b>전체 선택</b>으로 한 번에 고르세요. 영상이 섞여 있어도 자동으로 걸러져요.</li>
-          <li>그래도 안 되면 <b>사진 1장 위치 진단</b>으로 원본 1장만 골라 결과를 확인하세요. 진단이 “위치 없음”이면 브라우저가 지워진 사본을 받은 거예요.</li>
+          <li><b>내 파일</b> 앱을 열고 <b>내장 저장공간 → DCIM → Camera</b>로 들어가세요. 카메라 원본이 있는 폴더예요.</li>
+          <li>사진을 길게 눌러 선택 모드로 바꾸고, 위쪽 <b>전체 선택</b>을 누르세요. 영상이 섞여 있어도 이 페이지가 자동으로 걸러내요. 다만 ZIP 용량이 커지니, 가능하면 영상은 선택에서 빼주세요.</li>
+          <li>오른쪽 위 <b>⋮ (더보기) → 압축</b>을 눌러 ZIP 파일을 만드세요. 사진이 많으면 시간이 걸리고 저장공간도 그만큼 필요해요.</li>
+          <li>이 페이지로 돌아와 <b>ZIP 압축 파일로 가져오기</b> 버튼을 누르고, 방금 만든 <b>.zip 파일</b>을 고르세요. ZIP은 어디에도 업로드되지 않고 이 기기 안에서만 풀려요.</li>
+          <li>사진이 아주 많으면 <b>월별·여행별로 나눠 압축</b>해서 ZIP 여러 개를 한 번에 골라도 돼요. 하위 폴더가 있어도 전부 찾아 읽어요.</li>
         </ol>
-        <h3>휴대폰 설정 점검</h3>
+        <p>ZIP 안의 사진은 원본 그대로라 위치가 지워지지 않아요. 그래도 위치가 안 읽히면, 그 사진은 찍을 때부터 위치가 기록되지 않은 거예요. 아래 설정을 확인하세요.</p>
+        <h3>사진에 위치가 찍히게 하는 설정</h3>
         <ul>
           <li>설정 → 개인정보 보호 → 위치 → <b>위치 서비스 켜짐</b></li>
-          <li>카메라 앱 설정 → <b>위치 태그 켜짐</b> (꺼져 있으면 새 사진부터 위치가 안 찍혀요)</li>
-          <li>설정 → 앱 → 사용 중인 브라우저 → 권한 → <b>사진 및 동영상 허용</b>, <b>위치 허용</b></li>
-          <li><b>보안 폴더</b> 안 사진은 밖으로 위치가 안 나가요. 일반 폴더로 옮긴 뒤 골라주세요.</li>
-          <li>카카오톡·인스타그램으로 받은 사진은 이미 위치가 지워진 경우가 많아요. <b>카메라 원본</b>을 고르세요.</li>
+          <li>카메라 앱 설정 → <b>위치 태그 켜짐</b> (꺼져 있으면 새 사진부터 위치가 안 찍혀요. 이미 찍은 사진에는 소급되지 않아요)</li>
+          <li><b>보안 폴더</b> 안 사진은 밖으로 위치가 안 나가요. 일반 폴더로 옮긴 뒤 압축하세요.</li>
+          <li>카카오톡·인스타그램으로 받은 사진은 이미 위치가 지워진 경우가 많아요. <b>카메라 원본</b>을 압축하세요.</li>
         </ul>
         <p>컴퓨터에서는 폴더 선택이 가장 확실해요. 휴대폰을 케이블로 연결해 <code>DCIM/Camera</code> 폴더를 통째로 고르면 위치가 그대로 읽혀요.</p>
       </details>
@@ -358,6 +371,7 @@ input[type=file]{display:none}
   </p>
 </div>
 
+<input type="file" id="inZip" multiple accept=".zip,application/zip,application/x-zip-compressed">
 <input type="file" id="inFileApp" multiple accept="*/*">
 <input type="file" id="inAlbum" multiple accept="image/*">
 <input type="file" id="inFolder" multiple webkitdirectory>
@@ -365,6 +379,7 @@ input[type=file]{display:none}
 <input type="file" id="inBgm" accept="audio/*">
 <audio id="bgm" loop preload="auto"></audio>
 <div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
 "use strict";
 /* ================= helpers ================= */
@@ -750,9 +765,45 @@ function isImageFile(f){
   if(f.type&&f.type.indexOf("video/")===0)return false;
   return IMAGE_EXT.test(f.name);
 }
+function isZipFile(f){
+  return /\.zip$/i.test(f.name)||f.type==="application/zip"||
+    f.type==="application/x-zip-compressed"||f.type==="application/x-zip";
+}
+async function finishLoad(gpsCount,sourceLabel){
+  buildStops();
+  await materializeReps();
+  renderAll();resetShow(true);
+  const total=state.photos.length;
+  let html="";
+  if(gpsCount===0){
+    if(sourceLabel==="zip"){
+      html='<div class="note red"><b>ZIP 안 원본에도 위치가 없어요.</b> 사진 '+total.toLocaleString()+'장을 읽었지만 GPS가 전부 비어 있어요. '+
+        '찍을 때 카메라 <b>위치 태그</b>가 꺼져 있었거나, 메신저·SNS를 거친 사본일 수 있어요.<br>'+
+        '아래 “위치 없는 사진” 탭에서 장소를 직접 지정할 수도 있어요.</div>';
+    }else{
+      html='<div class="note red"><b>위치를 하나도 읽지 못했어요.</b> 사진 '+total.toLocaleString()+'장은 읽었지만 GPS가 전부 비어 있어요. '+
+        'Galaxy가 브라우저로 넘길 때 위치를 지운 거예요. 파일 앱으로 골라도 마찬가지예요.<br>'+
+        '<b>내 파일 → DCIM → Camera → 전체 선택 → ⋮ → 압축</b>으로 ZIP을 만든 뒤, '+
+        '<b>ZIP 압축 파일로 가져오기</b>로 그 ZIP을 골라보세요. 아래 안내를 펼쳐뒀어요.</div>';
+    }
+    $("galaxyGuide").open=true;
+  }else if(gpsCount<total){
+    html='<div class="note amber">사진 '+total.toLocaleString()+'장 중 <b>'+gpsCount.toLocaleString()+'장</b>에서 위치를 찾았어요. '+
+      '나머지 '+(total-gpsCount).toLocaleString()+'장은 아래 “위치 없는 사진”에서 장소를 지정하면 쇼에 끼워 넣어요.</div>';
+  }else{
+    html='<div class="note green">사진 '+total.toLocaleString()+'장 전부 위치를 읽었어요. <b>쇼 시작</b>을 눌러보세요.</div>';
+  }
+  if(state.filteredVideos>0)html+='<div class="note amber">영상 '+state.filteredVideos.toLocaleString()+'개는 자동으로 제외했어요.</div>';
+  $("pickResult").innerHTML=html;
+  toast(gpsCount>0?"위치 "+gpsCount.toLocaleString()+"장 확인 · 장소 "+state.stops.length+"곳으로 정리했어요"
+                 :(sourceLabel==="zip"?"ZIP 원본에도 위치가 없어요":"위치를 읽지 못했어요. ZIP 방식으로 다시 해보세요"));
+  if(state.stops.length)document.querySelector(".stage-shell").scrollIntoView({behavior:"smooth",block:"start"});
+}
 async function loadFiles(fileList,sourceLabel){
   const files=[...fileList];
   if(!files.length)return;
+  const zips=files.filter(isZipFile);
+  if(zips.length){await loadZips(zips);return;}
   const images=files.filter(isImageFile);
   state.filteredVideos=files.filter(f=>(f.type&&f.type.indexOf("video/")===0)||VIDEO_EXT.test(f.name)).length;
   state.filteredOther=files.length-images.length-state.filteredVideos;
@@ -785,26 +836,7 @@ async function loadFiles(fileList,sourceLabel){
     await new Promise(r=>setTimeout(r,0));
   }
   wrap.style.display="none";
-  buildStops();renderAll();resetShow(true);
-  const total=state.photos.length;
-  let html="";
-  if(gpsCount===0){
-    html='<div class="note red"><b>위치를 하나도 읽지 못했어요.</b> 사진 '+total.toLocaleString()+'장은 읽었지만 GPS가 전부 비어 있어요. '+
-      '안드로이드 사진 선택창이 위치를 지워서 넘겼을 가능성이 커요.<br>'+
-      '<b>파일 앱으로 선택 (위치 유지)</b> 버튼으로 <b>내 파일 → DCIM → Camera</b> 원본을 다시 골라보세요. '+
-      '아래 “위치 없는 사진” 탭에서 장소를 직접 지정할 수도 있어요.</div>';
-    $("galaxyGuide").open=true;
-  }else if(gpsCount<total){
-    html='<div class="note amber">사진 '+total.toLocaleString()+'장 중 <b>'+gpsCount.toLocaleString()+'장</b>에서 위치를 찾았어요. '+
-      '나머지 '+(total-gpsCount).toLocaleString()+'장은 아래 “위치 없는 사진”에서 장소를 지정하면 쇼에 끼워 넣어요.</div>';
-  }else{
-    html='<div class="note green">사진 '+total.toLocaleString()+'장 전부 위치를 읽었어요. <b>쇼 시작</b>을 눌러보세요.</div>';
-  }
-  if(state.filteredVideos>0)html+='<div class="note amber">영상 '+state.filteredVideos.toLocaleString()+'개는 자동으로 제외했어요.</div>';
-  $("pickResult").innerHTML=html;
-  toast(gpsCount>0?"위치 "+gpsCount.toLocaleString()+"장 확인 · 장소 "+state.stops.length+"곳으로 정리했어요"
-                 :"위치를 읽지 못했어요. 파일 앱 방식으로 다시 골라보세요");
-  if(state.stops.length)document.querySelector(".stage-shell").scrollIntoView({behavior:"smooth",block:"start"});
+  await finishLoad(gpsCount,sourceLabel);
 }
 function clearPhotos(){
   state.photos.forEach(p=>{if(p.url&&p.url.indexOf("blob:")===0)URL.revokeObjectURL(p.url);});
@@ -846,7 +878,7 @@ function stopCard(s,i){
   const dist=i===0?"출발지":(s.transport?s.transport.label+" · ":"")+fmtKm(s.distFromPrev);
   return '<button class="stop" data-stop="'+i+'">'+
     '<span class="n">'+(i+1)+'</span>'+
-    '<img src="'+s.rep.url+'" alt="'+esc(s.place)+' 대표 사진" loading="lazy">'+
+    '<img src="'+(s.rep.url||'')+'" alt="'+esc(s.place)+' 대표 사진" loading="lazy">'+
     '<span><b>'+esc(s.place)+'</b><span>'+fmtDate(s.date)+' · 사진 '+s.photos.length+'장<br>'+esc(dist)+' · 누적 '+fmtKm(s.cumKm)+'</span></span></button>';
 }
 function renderTab(){
@@ -855,7 +887,7 @@ function renderTab(){
   if(activeTab==="stops"){
     body.innerHTML=state.stops.length
       ?'<div class="stop-list">'+state.stops.map(stopCard).join("")+'</div>'
-      :'<div class="empty"><span class="big-ico">🗺️</span>위치가 있는 사진이 아직 없어요.<br>파일 앱 방식으로 원본을 골라보세요.</div>';
+      :'<div class="empty"><span class="big-ico">🗺️</span>위치가 있는 사진이 아직 없어요.<br>Galaxy라면 ZIP 압축 파일로 가져와보세요.</div>';
   }else if(activeTab==="months"){
     if(!state.stops.length){body.innerHTML='<div class="empty">월별 데이터가 없어요.</div>';return;}
     let html="",lastKey=null;
@@ -884,7 +916,7 @@ function renderTab(){
     body.innerHTML='<p style="color:var(--dim);line-height:1.65">GPS가 기록되지 않았거나 선택 과정에서 지워진 사진이에요. '+
       '장소를 골라주면 날짜순 발자취에 끼워 넣어 다시 재생해요. 그냥 두면 쇼에서 빠져요.</p>'+
       '<div class="nogps-grid">'+state.noGps.slice(0,120).map(p=>
-        '<div class="nogps"><img src="'+p.url+'" alt="위치 없는 사진" loading="lazy"><div class="in">'+
+        '<div class="nogps"><img '+(p.url?'src="'+p.url+'"':'data-lazy-photo="'+p.id+'"')+' alt="위치 없는 사진" loading="lazy"><div class="in">'+
         '<div class="fn">'+esc(p.name)+'<br>'+fmtDate(p.date)+'</div>'+
         '<select class="btn" data-assign="'+p.id+'" aria-label="장소 지정">'+opts+'</select></div></div>').join("")+'</div>'+
       (state.noGps.length>120?'<p style="color:var(--dim)">앞의 120장만 보여줘요. 전체 '+state.noGps.length.toLocaleString()+'장 중 일부예요.</p>':"");
@@ -894,12 +926,30 @@ function renderTab(){
         const photo=state.photos.find(p=>p.id===+sel.dataset.assign);if(!photo)return;
         photo.lat=preset.lat;photo.lng=preset.lng;photo.place=preset.name;
         photo.region=preset.region;photo.cc=preset.cc;photo.assigned=true;
-        buildStops();renderAll();resetShow(true);
+        buildStops();
+        materializeReps().then(()=>{renderAll();resetShow(true);});
         toast(preset.name+"(으)로 지정했어요. 쇼에 반영됐어요.");
       });});
   }
   body.querySelectorAll("[data-stop]").forEach(b=>
     b.addEventListener("click",()=>goToStop(+b.dataset.stop,true)));
+  // ZIP 사진은 화면에 보일 때만 풀어서 썸네일을 만들어요 (메모리 절약)
+  const lazyImgs=body.querySelectorAll("img[data-lazy-photo]");
+  if(lazyImgs.length&&"IntersectionObserver" in window){
+    const io=new IntersectionObserver(entries=>{
+      entries.forEach(en=>{
+        if(!en.isIntersecting)return;
+        io.unobserve(en.target);
+        const photo=state.photos.find(p=>p.id===+en.target.dataset.lazyPhoto);
+        if(photo)materializePhotoUrl(photo).then(url=>{if(url)en.target.src=url;});
+      });},{rootMargin:"240px"});
+    lazyImgs.forEach(img=>io.observe(img));
+  }else{
+    lazyImgs.forEach(img=>{
+      const photo=state.photos.find(p=>p.id===+img.dataset.lazyPhoto);
+      if(photo)materializePhotoUrl(photo).then(url=>{if(url)img.src=url;});
+    });
+  }
 }
 document.querySelectorAll("#tabs .tab").forEach(t=>
   t.addEventListener("click",()=>{activeTab=t.dataset.tab;renderTab();}));
@@ -954,6 +1004,21 @@ function loadDemo(){
 async function diagnose(file){
   const out=$("diagOut");out.style.display="block";
   out.innerHTML='<div class="note amber">진단 중…</div>';
+  if(isZipFile(file)){
+    try{
+      const entries=await listZipEntries(file);
+      const img=entries.find(e=>e.isImage);
+      if(!img){out.innerHTML='<div class="note red">ZIP 안에 사진이 없어요. DCIM/Camera 사진을 압축했는지 확인하세요.</div>';return;}
+      const head=await img.head(2*1024*1024);
+      const shim={name:img.name,size:img.size,type:"",
+        slice:(a,b)=>new Blob([head.slice(a||0,b==null?head.byteLength:b)])};
+      out.innerHTML='<div class="note amber">ZIP 안 첫 사진(<b>'+esc(img.name)+'</b>)을 진단해요…</div>';
+      await diagnose(shim);
+    }catch(e){
+      out.innerHTML='<div class="note red">ZIP을 읽지 못했어요: '+esc(e.message||e)+'</div>';
+    }
+    return;
+  }
   const diag={segments:[],tags:[],format:"",gpsRaw:null};
   let ex={};
   try{ex=await readExif(file,diag);}catch(e){}
@@ -974,9 +1039,10 @@ async function diagnose(file){
   if(hasGps)verdict='<div class="note green"><b>정상입니다.</b> 이 방식으로 고르면 위치가 읽혀요. 같은 방식으로 전체 사진을 골라주세요.</div>';
   else if(ex.model||ex.date)verdict='<div class="note red"><b>날짜·기기 정보는 있는데 위치만 지워져 있어요.</b> '+
     '안드로이드 사진 선택창이 위치를 제거한 전형적인 모습이에요.<br>'+
-    '<b>파일 앱으로 선택 (위치 유지)</b> → 내 파일 → DCIM → Camera 원본으로 다시 진단해보세요.</div>';
+    'Galaxy가 브라우저로 넘길 때 위치만 지운 전형적인 모습이에요. 파일 앱으로 골라도 마찬가지예요.<br>'+
+    '<b>내 파일 → DCIM → Camera → 전체 선택 → ⋮ → 압축</b>으로 ZIP을 만들어, 그 ZIP으로 다시 진단하거나 바로 가져와보세요.</div>';
   else verdict='<div class="note red"><b>메타데이터가 거의 없어요.</b> 메신저·SNS를 거친 사본이거나 스크린샷일 수 있어요. '+
-    '카메라 원본(DCIM/Camera)을 파일 앱으로 골라 다시 진단해보세요.</div>';
+    '카메라 원본(DCIM/Camera)을 ZIP으로 압축해 다시 진단해보세요.</div>';
   out.innerHTML="<h3>사진 1장 진단 결과</h3>"+verdict+
     '<table class="diag-table">'+rows.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>").join("")+"</table>";
   out.scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -1055,7 +1121,7 @@ function saveSummaryCard(){
       x.drawImage(img,px,py,256,132);x.restore();
       if(++loaded===reps.length)finish();};
     img.onerror=()=>{if(++loaded===reps.length)finish();};
-    img.src=s.rep.url;});
+    img.src=s.rep.url||'';});
 }
 function wrapText(x,text,cx,y,maxW,lh,maxLines){
   const words=text.split(" ");let line="",lines=[];
@@ -1328,6 +1394,297 @@ function frame(now){
 requestAnimationFrame(frame);
 </script>
 <script>
+/* ================= ZIP import (Galaxy 위치 유지) =================
+   Galaxy는 사진첩/파일 앱 어느 쪽으로 골라도 브라우저에 넘기는 사진
+   사본에서 GPS를 지운다. ZIP 파일 자체는 바이트 그대로 넘어오므로,
+   ZIP 안 원본의 EXIF GPS가 살아 있다. ZIP은 이 기기 안에서만 푼다.
+   큰 ZIP도 통째로 메모리에 올리지 않도록 중앙 디렉터리만 읽고
+   항목별로 필요한 만큼만 압축을 푼다. 대표 사진만 object URL을 만든다. */
+function mimeFor(name){
+  const ext=(name.split(".").pop()||"").toLowerCase();
+  return {jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",
+    heic:"image/heic",heif:"image/heif",gif:"image/gif",bmp:"image/bmp",
+    tif:"image/tiff",tiff:"image/tiff"}[ext]||"application/octet-stream";
+}
+function baseName(path){return path.split(/[\\/]/).pop()||path;}
+function decodeZipName(bytes,utf8){
+  if(utf8)return new TextDecoder("utf-8",{fatal:false}).decode(bytes);
+  let ascii=true;
+  for(let i=0;i<bytes.length;i++)if(bytes[i]>127){ascii=false;break;}
+  if(ascii)return new TextDecoder("utf-8").decode(bytes);
+  // 오래된 압축 도구는 CP949(EUC-KR)로 파일명을 넣는다
+  try{return new TextDecoder("euc-kr",{fatal:false}).decode(bytes);}
+  catch(e){return new TextDecoder("utf-8",{fatal:false}).decode(bytes);}
+}
+function dosDate(d,t){
+  if(!d)return null;
+  const day=d&31,mon=(d>>5)&15,year=((d>>9)&127)+1980;
+  const sec=(t&31)*2,min=(t>>5)&63,hour=(t>>11)&31;
+  if(mon<1||mon>12||day<1||day>31)return null;
+  const dt=new Date(year,mon-1,day,hour,min,sec);
+  return isNaN(dt)?null:dt;
+}
+/* ---- native ZIP reader: central directory + per-entry inflate ---- */
+async function parseZipDirectory(file){
+  const tailSize=Math.min(file.size,22+65536);
+  const tail=await file.slice(file.size-tailSize,file.size).arrayBuffer();
+  const tv=new DataView(tail),tu8=new Uint8Array(tail);
+  let eocd=-1;
+  for(let i=tail.byteLength-22;i>=0;i--){
+    if(tv.getUint32(i,true)===0x06054b50&&
+       i+22+tv.getUint16(i+20,true)===tail.byteLength){eocd=i;break;}
+  }
+  if(eocd<0)throw new Error("ZIP 파일 형식이 아니에요. 내 파일 앱에서 만든 .zip인지 확인하세요.");
+  let total=tv.getUint16(eocd+10,true);
+  let cdSize=tv.getUint32(eocd+12,true);
+  let cdOffset=tv.getUint32(eocd+16,true);
+  if(total===0xFFFF||cdSize===0xFFFFFFFF||cdOffset===0xFFFFFFFF){
+    // ZIP64: EOCD 바로 앞의 locator를 거쳐 ZIP64 EOCD를 읽는다
+    const loc=eocd-20;
+    if(loc<0||tv.getUint32(loc,true)!==0x07064b50)
+      throw new Error("ZIP64 정보를 찾지 못했어요. 사진을 나눠서 다시 압축해보세요.");
+    const z64Off=Number(tv.getBigUint64(loc+8,true));
+    const rec=await file.slice(z64Off,z64Off+56).arrayBuffer();
+    const rv=new DataView(rec);
+    if(rec.byteLength<56||rv.getUint32(0,true)!==0x06064b50)
+      throw new Error("ZIP64 정보를 읽지 못했어요. 사진을 나눠서 다시 압축해보세요.");
+    total=Number(rv.getBigUint64(32,true));
+    cdSize=Number(rv.getBigUint64(40,true));
+    cdOffset=Number(rv.getBigUint64(48,true));
+  }
+  if(cdOffset+cdSize>file.size)throw new Error("ZIP 파일이 손상됐거나 다운로드가 덜 됐어요.");
+  const cd=await file.slice(cdOffset,cdOffset+cdSize).arrayBuffer();
+  const dv=new DataView(cd),u8=new Uint8Array(cd);
+  const entries=[];let p=0;
+  while(p+46<=cd.byteLength&&dv.getUint32(p,true)===0x02014b50){
+    const flags=dv.getUint16(p+8,true);
+    const method=dv.getUint16(p+10,true);
+    const mtime=dv.getUint16(p+12,true),mdate=dv.getUint16(p+14,true);
+    let compSize=dv.getUint32(p+20,true);
+    let size=dv.getUint32(p+24,true);
+    const nameLen=dv.getUint16(p+28,true);
+    const extraLen=dv.getUint16(p+30,true);
+    const commentLen=dv.getUint16(p+32,true);
+    let localOffset=dv.getUint32(p+42,true);
+    const nameBytes=u8.subarray(p+46,p+46+nameLen);
+    const name=decodeZipName(nameBytes,(flags&0x800)!==0);
+    // ZIP64 extra field (0x0001): sentinel인 필드만 순서대로 들어 있다
+    let ep=p+46+nameLen;const eEnd=ep+extraLen;
+    while(ep+4<=eEnd){
+      const tag=dv.getUint16(ep,true),len=dv.getUint16(ep+2,true);
+      if(tag===0x0001){
+        let q=ep+4;
+        if(size===0xFFFFFFFF){size=Number(dv.getBigUint64(q,true));q+=8;}
+        if(compSize===0xFFFFFFFF){compSize=Number(dv.getBigUint64(q,true));q+=8;}
+        if(localOffset===0xFFFFFFFF){localOffset=Number(dv.getBigUint64(q,true));q+=8;}
+      }
+      ep+=4+len;
+    }
+    entries.push({name,flags,method,compSize,size,localOffset,
+      date:dosDate(mdate,mtime)});
+    p+=46+nameLen+extraLen+commentLen;
+  }
+  if(!entries.length&&total>0)throw new Error("ZIP 안 목록을 읽지 못했어요.");
+  return entries;
+}
+function nativeZipEntry(file,e){
+  let dataStartPromise=null;
+  function dataStart(){
+    if(!dataStartPromise){
+      dataStartPromise=(async()=>{
+        const head=await file.slice(e.localOffset,e.localOffset+30).arrayBuffer();
+        const dv=new DataView(head);
+        if(head.byteLength<30||dv.getUint32(0,true)!==0x04034b50)
+          throw new Error("ZIP 항목 위치를 찾지 못했어요: "+baseName(e.name));
+        return e.localOffset+30+dv.getUint16(26,true)+dv.getUint16(28,true);
+      })();
+    }
+    return dataStartPromise;
+  }
+  async function compBlob(){
+    const start=await dataStart();
+    return file.slice(start,start+e.compSize);
+  }
+  return{
+    name:e.name,size:e.size,date:e.date,method:e.method,
+    isImage:IMAGE_EXT.test(e.name),isVideo:VIDEO_EXT.test(e.name),
+    async head(limit){
+      if(e.method===0){
+        const start=await dataStart();
+        return file.slice(start,start+Math.min(limit,e.size)).arrayBuffer();
+      }
+      if(e.method!==8)throw new Error("지원하지 않는 압축 방식이에요");
+      const stream=(await compBlob()).stream()
+        .pipeThrough(new DecompressionStream("deflate-raw"));
+      const reader=stream.getReader();
+      const chunks=[];let got=0;
+      while(got<limit){
+        const{done,value}=await reader.read();
+        if(done)break;
+        chunks.push(value);got+=value.byteLength;
+      }
+      try{await reader.cancel();}catch(err){}
+      const out=new Uint8Array(Math.min(got,limit));
+      let off=0;
+      for(const c of chunks){
+        if(off>=out.length)break;
+        const take=Math.min(c.byteLength,out.length-off);
+        out.set(c.subarray(0,take),off);off+=take;
+      }
+      return out.buffer;
+    },
+    async blob(){
+      const type=mimeFor(e.name);
+      if(e.method===0){
+        const start=await dataStart();
+        return new Blob([file.slice(start,start+e.size)],{type});
+      }
+      if(e.method!==8)throw new Error("지원하지 않는 압축 방식이에요");
+      const stream=(await compBlob()).stream()
+        .pipeThrough(new DecompressionStream("deflate-raw"));
+      const raw=await new Response(stream).blob();
+      return new Blob([raw],{type});
+    }
+  };
+}
+async function listZipEntries(file){
+  const canInflate=typeof DecompressionStream!=="undefined";
+  if(canInflate){
+    const raw=await parseZipDirectory(file);
+    return raw
+      .filter(e=>!e.name.endsWith("/")&&e.name.indexOf("__MACOSX/")!==0&&
+        baseName(e.name).indexOf("._")!==0)
+      .map(e=>{
+        if(e.flags&1)throw new Error("암호가 걸린 ZIP은 열 수 없어요. 암호 없이 다시 압축해주세요.");
+        return nativeZipEntry(file,e);
+      });
+  }
+  if(window.JSZip){
+    const zip=await window.JSZip.loadAsync(file);
+    return Object.values(zip.files)
+      .filter(o=>!o.dir&&o.name.indexOf("__MACOSX/")!==0&&baseName(o.name).indexOf("._")!==0)
+      .map(o=>({
+        name:o.name,size:0,date:o.date||null,method:8,
+        isImage:IMAGE_EXT.test(o.name),isVideo:VIDEO_EXT.test(o.name),
+        async head(limit){
+          const buf=await o.async("arraybuffer");
+          this.size=buf.byteLength;
+          return buf.slice(0,limit);
+        },
+        async blob(){
+          const b=await o.async("blob");
+          return new Blob([b],{type:mimeFor(o.name)});
+        }
+      }));
+  }
+  throw new Error("이 브라우저는 ZIP 풀기를 지원하지 않아요. 최신 Chrome/Samsung Internet으로 열어보세요.");
+}
+/* ---- lazy representative-photo URLs ---- */
+function materializePhotoUrl(p){
+  if(p.url)return Promise.resolve(p.url);
+  if(!p.zipEntry)return Promise.resolve(null);
+  if(!p._urlPromise){
+    p._urlPromise=p.zipEntry.blob()
+      .then(b=>{p.url=URL.createObjectURL(b);return p.url;})
+      .catch(()=>null);
+  }
+  return p._urlPromise;
+}
+async function runPool(items,concurrency,worker){
+  let idx=0;
+  async function lane(){
+    while(idx<items.length){const i=idx++;await worker(items[i],i);}
+  }
+  await Promise.all(Array.from({length:Math.min(concurrency,items.length||1)},lane));
+}
+async function materializeReps(){
+  const reps=[...new Set(state.stops.map(s=>s.rep))].filter(p=>p&&!p.url&&p.zipEntry);
+  if(!reps.length)return;
+  let done=0;
+  await runPool(reps,4,async p=>{
+    await materializePhotoUrl(p);done++;
+    if($("loadWrap").style.display==="block"){
+      $("loadFill").style.width="100%";
+      $("loadTxt").textContent="대표 사진 준비 중… "+done+" / "+reps.length+"장";
+    }
+  });
+}
+/* ---- ZIP loading ---- */
+async function loadZips(zipFiles){
+  clearPhotos();
+  state.demo=false;
+  $("finale").classList.remove("on");
+  const wrap=$("loadWrap");wrap.style.display="block";
+  $("loadFill").style.width="2%";
+  $("loadTxt").textContent="ZIP 목록 읽는 중…";
+  try{
+    const imageEntries=[];
+    let videos=0,others=0;
+    for(const zf of zipFiles){
+      const entries=await listZipEntries(zf);
+      for(const e of entries){
+        if(e.isImage)imageEntries.push(e);
+        else if(e.isVideo)videos++;
+        else others++;
+      }
+    }
+    state.filteredVideos=videos;
+    state.filteredOther=others;
+    if(!imageEntries.length){
+      wrap.style.display="none";
+      toast("ZIP 안에 사진이 없어요. DCIM/Camera 사진을 압축했는지 확인하세요."+
+        (videos?" (영상 "+videos+"개만 있었어요)":""));
+      return;
+    }
+    let done=0,gpsCount=0,skipped=0;
+    await runPool(imageEntries,4,async entry=>{
+      try{
+        const head=await entry.head(1536*1024);
+        const shim={name:baseName(entry.name),size:entry.size||head.byteLength,type:"",
+          slice:(a,b)=>new Blob([head.slice(a||0,b==null?head.byteLength:b)])};
+        const ex=await readExif(shim,null);
+        const date=ex.date||dateFromFilename(baseName(entry.name))||entry.date||null;
+        const p={id:++photoSeq,file:null,url:null,zipEntry:entry,
+          name:baseName(entry.name),path:entry.name,
+          size:entry.size||head.byteLength,
+          date,lat:ex.lat!=null?ex.lat:null,lng:ex.lng!=null?ex.lng:null,
+          model:ex.model||null,assigned:false};
+        if(p.lat!=null){const nm=namePlace(p.lat,p.lng);
+          p.place=nm.place;p.region=nm.region;p.cc=nm.cc;gpsCount++;}
+        state.photos.push(p);
+      }catch(e){skipped++;}
+      done++;
+      $("loadFill").style.width=Math.round(done/imageEntries.length*100)+"%";
+      $("loadTxt").textContent="ZIP에서 사진 읽는 중… "+done.toLocaleString()+" / "+
+        imageEntries.length.toLocaleString()+"장 · 위치 찾은 사진 "+gpsCount.toLocaleString()+"장"+
+        (videos?" · 영상 "+videos.toLocaleString()+"개 제외":"");
+    });
+    if(!state.photos.length){
+      wrap.style.display="none";
+      toast("ZIP에서 사진을 읽지 못했어요. 암호 없는 ZIP으로 다시 압축해보세요.");
+      return;
+    }
+    await finishLoad(gpsCount,"zip");
+    if(skipped>0){
+      $("pickResult").innerHTML+='<div class="note amber">읽지 못한 파일 '+skipped.toLocaleString()+
+        '개는 건너뛰었어요.</div>';
+    }
+  }catch(e){
+    $("pickResult").innerHTML='<div class="note red"><b>ZIP을 열지 못했어요.</b> '+
+      esc(e&&e.message?e.message:String(e))+'</div>';
+    toast("ZIP을 열지 못했어요. 안내를 확인해보세요.");
+    $("galaxyGuide").open=true;
+  }finally{
+    wrap.style.display="none";
+  }
+}
+$("pickZip").addEventListener("click",()=>$("inZip").click());
+$("inZip").addEventListener("change",e=>{
+  const files=[...e.target.files];e.target.value="";
+  if(files.length)loadZips(files);
+});
+</script>
+<script>
 /* ================= timeline ================= */
 function setPlayBtn(){
   $("btnPlay").textContent=show.playing?"⏸ 일시정지":
@@ -1346,7 +1703,7 @@ function updateHud(kmOverride){
 }
 function showPop(i){
   const s=state.stops[i];if(!s)return;
-  $("popImg").src=s.rep.url;
+  $("popImg").src=s.rep.url||"";
   $("popImg").alt=s.place+" 대표 사진";
   $("popPlace").textContent=s.place;
   $("popDate").textContent=fmtDateTime(s.date)+" · 사진 "+s.photos.length+"장";
@@ -1416,7 +1773,7 @@ function startFinale(){
     const left=reps.length===1?42:4+i*(84/Math.max(1,reps.length-1));
     const rot=(i%2?1:-1)*(4+(i*3)%7);
     const top=18+((i*29)%52);
-    return '<img src="'+s.rep.url+'" alt="'+esc(s.place)+'" style="left:'+left+
+    return '<img src="'+(s.rep.url||'')+'" alt="'+esc(s.place)+'" style="left:'+left+
       '%;top:'+top+'px;transform:rotate('+rot+'deg);animation-delay:'+(i*.13)+'s">';
   }).join("");
   $("finStats").innerHTML=
