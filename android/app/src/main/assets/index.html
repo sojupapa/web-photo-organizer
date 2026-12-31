@@ -130,9 +130,16 @@ select.btn{appearance:none;padding-right:30px;background-image:linear-gradient(4
 select.btn option{background:#0b1230}
 .spacer{flex:1}
 /* finale */
-.finale{position:absolute;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;padding:22px;background:radial-gradient(90% 80% at 50% 45%,rgba(8,10,32,.25),rgba(3,5,16,.82))}
+/* 피날레가 떠 있는 동안에는 겹치는 HUD·조작 막대·음악 창을 감춘다 */
+.stage-shell.fin .hud,.stage-shell.fin .stage-bar,.stage-shell.fin .music-panel{display:none}
+.finale{position:absolute;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  text-align:center;padding:max(18px,env(safe-area-inset-top,0px)) 18px max(18px,env(safe-area-inset-bottom,0px));background:radial-gradient(90% 80% at 50% 45%,rgba(8,10,32,.25),rgba(3,5,16,.82))}
 .finale.on{display:flex}
+/* 넘칠 때 위쪽이 잘리지 않도록 justify-content 대신 auto 여백으로 가운데 정렬 */
+.finale>*{flex:none}
+.finale>:first-child{margin-top:auto!important}
+.finale>:last-child{margin-bottom:auto!important}
 .finale h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(34px,8.5vw,72px);margin:0;line-height:1.12;
   background:linear-gradient(92deg,#fde68a,#f472b6 55%,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 6px 34px rgba(244,114,182,.4))}
@@ -145,6 +152,29 @@ select.btn option{background:#0b1230}
 .fin-stats div{background:rgba(6,10,26,.7);border:1px solid var(--line);border-radius:14px;padding:9px 16px;min-width:104px}
 .fin-stats b{font-size:24px;display:block}
 .fin-stats span{font-size:11px;color:var(--dim);font-weight:700}
+@media(max-width:560px){
+  .collage{height:142px;margin:8px 0 2px}
+  .collage img{width:92px;height:68px;border-width:3px}
+  .fin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin:8px 0 14px}
+  .fin-stats div{min-width:0;padding:8px 2px}
+  .fin-stats b{font-size:clamp(15px,5vw,20px)}
+  .fin-stats span{font-size:10.5px;white-space:nowrap}
+}
+@media(max-height:480px){
+  .finale h2{font-size:30px}
+  .collage{height:118px;margin:4px 0 0}
+  .collage img{width:76px;height:56px;border-width:3px}
+  .fin-stats{margin:4px 0 10px}
+  .fin-stats div{padding:5px 12px}
+  .fin-stats b{font-size:19px}
+}
+/* 요약 카드 미리보기 */
+.card-view{position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:center;gap:12px;overflow-y:auto;
+  padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px));background:rgba(3,5,16,.96);text-align:center}
+.card-view p{margin:0;font-size:15px;font-weight:700;line-height:1.55}
+.card-view img{display:block;max-width:100%;max-height:68vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);
+  -webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.card-view .row{justify-content:center;margin:0}
 /* ---------- panels ---------- */
 .grid{display:grid;gap:14px;margin-top:14px}
 @media(min-width:980px){.grid{grid-template-columns:1.25fr .95fr;align-items:start}}
@@ -438,6 +468,14 @@ input[type=file],[hidden]{display:none!important}
 <input type="file" id="inDiag" accept="*/*">
 <input type="file" id="inBgm" accept="audio/*">
 <audio id="bgm" preload="none"></audio>
+<div class="card-view" id="cardView" role="dialog" aria-modal="true" aria-label="요약 카드 미리보기" hidden>
+  <p id="cardHint" role="status"></p>
+  <img id="cardImg" alt="나의 발자취 요약 카드">
+  <div class="row">
+    <button class="btn gold" id="cardShare" hidden>공유·저장하기</button>
+    <button class="btn" id="cardClose">닫기</button>
+  </div>
+</div>
 <div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
@@ -1062,7 +1100,7 @@ async function loadFiles(fileList,sourceLabel){
   if(!images.length){toast("사진 파일을 찾지 못했어요. 영상 "+state.filteredVideos+"개는 제외했어요.");return;}
   clearPhotos();
   state.demo=false;
-  $("finale").classList.remove("on");
+  setFinale(false);
   const wrap=$("loadWrap");wrap.style.display="block";
   let done=0,gpsCount=0;
   const batch=18;
@@ -1304,11 +1342,36 @@ async function diagnose(file){
 }
 
 /* ================= summary card ================= */
-function cardFileName(){
-  const d=new Date(),z=n=>String(n).padStart(2,"0");
-  return"나의-발자취-요약-"+d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+
-    "_"+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+".png";
+const CARD_NAME="나의-발자취-요약.png";
+// 카카오톡 같은 앱 안 브라우저(웹뷰)는 blob 다운로드의 파일 이름과 확장자를 버린다
+const IN_APP=/KAKAOTALK|NAVER\(inapp|DaumApps|Instagram|FBAN|FBAV|FB_IAB|\bLine\/|BAND\/|everytimeApp|; wv\)/i.test(navigator.userAgent);
+let cardFile=null;
+function canShareCard(){
+  try{return !!(cardFile&&navigator.share&&navigator.canShare&&navigator.canShare({files:[cardFile]}));}catch(e){return false;}
 }
+function blobToDataUrl(blob){
+  return new Promise((ok,no)=>{const r=new FileReader();
+    r.onload=()=>ok(r.result);r.onerror=()=>no(new Error("PNG 읽기 실패"));r.readAsDataURL(blob);});
+}
+/* PNG를 화면에 띄워 길게 눌러 저장하게 한다. blob 주소는 형식이 사라질 수 있어 data:image/png 를 쓴다. */
+async function openCardView(){
+  if(!cardFile)return;
+  $("cardImg").src=await blobToDataUrl(cardFile);
+  const share=canShareCard();
+  $("cardShare").hidden=!share;
+  $("cardHint").textContent="이미지를 길게 눌러 저장하세요."+(share?" 공유 버튼으로도 저장할 수 있어요.":"");
+  // 전체화면일 때는 전체화면 요소 안에 있어야 보인다
+  (document.fullscreenElement||document.webkitFullscreenElement||document.body).appendChild($("cardView"));
+  $("cardView").hidden=false;$("cardView").scrollTop=0;$("cardClose").focus();
+}
+function closeCardView(){$("cardView").hidden=true;$("cardImg").removeAttribute("src");}
+$("cardClose").addEventListener("click",closeCardView);
+$("cardShare").addEventListener("click",async()=>{
+  try{await navigator.share({files:[cardFile],title:"나의 발자취"});}
+  catch(e){if(e.name!=="AbortError")$("cardHint").textContent="공유 창을 열지 못했어요. 이미지를 길게 눌러 저장하세요.";}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&!$("cardView").hidden){e.stopImmediatePropagation();closeCardView();}},true);
 let cardBusy=false,cardUrl=null;
 async function saveSummaryCard(share){
   if(!state.stops.length){toast("먼저 사진을 고르거나 데모 쇼를 실행해주세요.");return;}
@@ -1316,7 +1379,7 @@ async function saveSummaryCard(share){
   cardBusy=true;
   try{
     const native=window.AndroidBridge&&AndroidBridge.saveImage?AndroidBridge:null;
-    const name=cardFileName();
+    const name=CARD_NAME;
     let c=await drawSummaryCard(true);
     // 사진 때문에 캔버스를 읽을 수 없으면(교차 출처) 사진을 빼고 다시 그린다
     try{c.getContext("2d").getImageData(0,0,1,1);}catch(e){c=await drawSummaryCard(false);}
@@ -1326,17 +1389,17 @@ async function saveSummaryCard(share){
       return; // 결과 안내는 앱이 토스트로 한다
     }
     const blob=await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("PNG 변환 실패")),"image/png"));
-    if(cardUrl)URL.revokeObjectURL(cardUrl);
-    cardUrl=URL.createObjectURL(blob);
+    cardFile=new File([blob],name,{type:"image/png"});
     const a=document.createElement("a");
+    if(share||IN_APP||!("download" in a)){await openCardView();return;}
+    if(cardUrl)URL.revokeObjectURL(cardUrl);
+    cardUrl=URL.createObjectURL(cardFile);
+    a.href=cardUrl;a.download=name;document.body.appendChild(a);a.click();a.remove();
     const out=$("cardResult");
-    out.innerHTML='저장이 안 됐다면 <a href="'+cardUrl+'" target="_blank" rel="noopener" style="color:var(--cyan)">새 탭에서 열어</a> 이미지를 길게 눌러 저장하세요.';
+    out.innerHTML='저장이 안 됐다면 <button class="btn small" id="cardOpen">이미지로 보기</button> 를 눌러 길게 눌러 저장하세요.';
+    $("cardOpen").onclick=openCardView;
     out.hidden=false;
-    if("download" in a){
-      a.href=cardUrl;a.download=name;document.body.appendChild(a);a.click();a.remove();
-      toast("요약 카드를 내려받았어요. "+name);
-    }else if(window.open(cardUrl,"_blank"))toast("새 탭의 이미지를 길게 눌러 저장하세요.");
-    else toast("팝업이 막혔어요. 저장 버튼 아래 링크로 열어주세요.");
+    toast("요약 카드를 내려받았어요. "+name);
   }catch(e){toast("요약 카드를 만들지 못했어요: "+(e.message||e));}
   finally{cardBusy=false;}
 }
@@ -2194,7 +2257,7 @@ async function materializeReps(){
 async function loadZips(zipFiles){
   clearPhotos();
   state.demo=false;
-  $("finale").classList.remove("on");
+  setFinale(false);
   const wrap=$("loadWrap");wrap.style.display="block";
   $("loadFill").style.width="2%";
   $("loadTxt").textContent="ZIP 목록 읽는 중…";
@@ -2381,6 +2444,10 @@ function paintCounts(k){
   document.querySelectorAll("[data-count]").forEach(el=>{
     el.textContent=Math.round(+el.dataset.count*k).toLocaleString("ko-KR");});
 }
+function setFinale(on){
+  $("finale").classList.toggle("on",on);$("stageShell").classList.toggle("fin",on);
+  if(on)$("finale").scrollTop=0;
+}
 function startFinale(){
   show.phase="finale";show.t=0;show.dur=2.8;
   show.fromCam=camCopy();
@@ -2402,7 +2469,7 @@ function startFinale(){
     "<div><b class='c-cyan' data-count='"+state.stops.length+"'>0</b><span>다녀온 장소</span></div>"+
     "<div><b class='c-mag' data-count='"+state.countries.size+"'>0</b><span>다녀온 나라</span></div>"+
     "<div><b class='c-green' data-count='"+state.photos.length+"'>0</b><span>사진</span></div>";
-  setTimeout(()=>{if(show.phase==="finale")$("finale").classList.add("on");},420);
+  setTimeout(()=>{if(show.phase==="finale")setFinale(true);},420);
   for(let i=0;i<5;i++)setTimeout(spawnFirework,i*330);
   updateHud(state.totalKm);
 }
@@ -2462,7 +2529,7 @@ function stepShow(dt,now){
 function resetShow(keepCam){
   show.playing=false;show.phase="idle";show.idx=-1;show.t=0;show.segT=0;
   show.routeUpTo=0;particles=[];rings=[];fireworks=[];
-  $("finale").classList.remove("on");
+  setFinale(false);
   $("chapter").classList.remove("on");
   hidePop();hideTransport();
   const f=fitCam();cam.lat=f.lat;cam.lng=f.lng;cam.span=f.span;cam.bearing=0;show.bearTo=0;show.home=false;
@@ -2483,7 +2550,7 @@ function playShow(){
   }
   if(show.phase==="finale"&&!show.playing){resetShow(); }
   if(show.phase==="idle"){
-    show.playing=true;$("finale").classList.remove("on");
+    show.playing=true;setFinale(false);
     startChapter(0);
   }else{
     show.playing=!show.playing;
@@ -2492,7 +2559,7 @@ function playShow(){
 }
 function goToStop(i,autoplay){
   if(!state.stops[i])return;
-  $("finale").classList.remove("on");
+  setFinale(false);
   $("chapter").classList.remove("on");
   show.idx=i;show.routeUpTo=i;show.segT=1;show.phase="hold";show.t=0;show.home=false;
   show.dur=1.85/show.speed;

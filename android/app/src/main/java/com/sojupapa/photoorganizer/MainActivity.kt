@@ -339,7 +339,8 @@ class MainActivity : Activity() {
             return
         }
         // 파일 이름에 경로가 섞이지 않게 한다.
-        val safe = name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_").ifBlank { "나의-발자취-요약.png" }
+        val safe = name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_").trim().ifBlank { "나의-발자취-요약" }
+            .let { if (it.endsWith(".png", ignoreCase = true)) it else "$it.png" } // 확장자가 없으면 갤러리·파일 앱이 열지 못한다
         val card = PendingCard(bytes, safe, share)
         runOnUiThread {
             if (isFinishing || isDestroyed) return@runOnUiThread
@@ -376,7 +377,11 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 29) {
             values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/" + CARD_ALBUM)
             values.put(MediaStore.Images.Media.IS_PENDING, 1)
-            val uri = contentResolver.insert(images, values) ?: throw IllegalStateException("저장 공간을 열 수 없어요")
+            // 같은 이름은 시스템이 (1), (2)…를 붙이지만 한도를 넘으면 실패하므로 시각을 붙여 다시 시도한다.
+            val uri = try { contentResolver.insert(images, values) } catch (e: Exception) { null } ?: run {
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, stampedName(card.name))
+                contentResolver.insert(images, values)
+            } ?: throw IllegalStateException("저장 공간을 열 수 없어요")
             try {
                 (contentResolver.openOutputStream(uri) ?: throw IllegalStateException("파일을 쓸 수 없어요"))
                     .use { it.write(card.bytes) }
@@ -390,14 +395,19 @@ class MainActivity : Activity() {
         @Suppress("DEPRECATION")
         val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), CARD_ALBUM)
         if (!dir.isDirectory && !dir.mkdirs()) throw IllegalStateException("폴더를 만들 수 없어요")
-        val file = File(dir, card.name)
+        // 이름이 늘 같으므로 먼저 저장한 카드를 덮어쓰지 않게 한다.
+        val file = File(dir, card.name).let { if (it.exists()) File(dir, stampedName(card.name)) else it }
         file.writeBytes(card.bytes)
+        values.put(MediaStore.Images.Media.DISPLAY_NAME, file.name)
         @Suppress("DEPRECATION")
         values.put(MediaStore.Images.Media.DATA, file.absolutePath)
         val uri = contentResolver.insert(images, values) ?: throw IllegalStateException("갤러리에 등록하지 못했어요")
         MediaScannerConnection.scanFile(this, arrayOf(file.absolutePath), arrayOf("image/png"), null)
         return uri
     }
+
+    private fun stampedName(name: String) =
+        name.dropLast(4) + "-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(System.currentTimeMillis()) + ".png"
 
     private fun openShare(uri: Uri) {
         if (isFinishing || isDestroyed) return
