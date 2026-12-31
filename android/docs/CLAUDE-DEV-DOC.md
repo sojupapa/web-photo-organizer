@@ -7,7 +7,8 @@
   WebView 안의 기존 지도 쇼 HTML(assets/index.html)에 JS 브리지로 주입한다.
 - 전용 프로젝트. 문원(munwon)·과천 아이스크루즈·모니터링 앱과 분리. repo: sojupapa/web-photo-organizer (android/ 하위).
 
-## 현재 상태 (v1.6, versionCode 7 — 소스만 수정, APK 미빌드)
+## 현재 상태 (v1.7, versionCode 8)
+- v1.7: 유튜브 배경음악, 링크 미리보기(OG), 앱 페이지 주소를 https로 변경 (맨 아래 변경 기록 참고). 실기기 확인은 아직 안 함.
 - v1.6: 카카오톡 우선 안내, ZIP 카드 맨 아래로, CNAME 추가 (맨 아래 변경 기록 참고).
 - v1.5: 요약 카드 PNG 저장, 피날레 겹침 수정 (맨 아래 변경 기록 참고). 실기기 확인은 아직 안 함.
 - v1.4: 전체화면, 요약 카드 저장·공유, 상세 지명 (맨 아래 변경 기록 참고). 실기기 확인은 아직 안 함.
@@ -179,3 +180,16 @@
 - 위치를 못 읽었을 때의 안내는 `GPS_TIP` 하나로 모았다. 카카오톡 → ZIP 순서이고, 이미 카카오톡 안(`IN_KAKAO`)이면 ZIP만 안내한다.
 - repo 루트 `CNAME`: map.icecrews.com (GitHub Pages). DNS는 사용자가 추가한다.
 - 검증: 카드 순서·id 중복·동기화만 grep/cmp로 확인. **`node --check`, APK 빌드, 배포 폴더 교체는 실행 권한이 없어 미완료.**
+
+## 변경 기록 v1.7 (2026-12-31, versionCode 8)
+요구사항: docs/TASK-OG-YOUTUBE.md
+
+- OG/트위터 메타와 `og-image.png`(1200x630, repo 루트).
+- 유튜브 배경음악: `parseYouTubeId`, `loadYouTubeApi`, `music` 안의 `yt*`. 기존 오디오와 같은 `music.sync()`를 따른다.
+  - 플레이어는 숨기지 않는다. 음악 창을 닫아도 200x200으로 남고(`.music-panel.yt:not(.on)`), 피날레는 플레이어를 가리므로 그때 재생을 멈춘다.
+  - iframe은 DOM에서 옮기면 다시 로드된다. 위치는 CSS로만 바꾼다.
+  - 재생할 수 없는 영상이면 이유를 알리고 무료 음원으로 돌아간다. 저장 키: `po.yt`(주소), `po.src`(yt/free).
+- 앱 페이지를 `file://` 대신 `https://appassets.androidplatform.net/index.html`로 연다(`PAGE_URL`, 인터셉트로 응답).
+  file://은 Referer가 없어 유튜브가 오류 153으로 거부한다. 출처가 바뀌어 기존 앱의 localStorage(음량·지명 캐시)는 한 번 초기화된다.
+- 썸네일 응답의 `Access-Control-Allow-Origin: *` 제거: 페이지와 출처가 같아 필요 없고, 외부 iframe이 사진을 읽지 못하게 한다.
+- 검증: 문법 검사, jsdom 시나리오(가짜 YT 플레이어), APK 서명·정렬. 실제 유튜브 재생, 브라우저 화면, 실기기는 미확인.

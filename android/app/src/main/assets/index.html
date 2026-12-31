@@ -6,6 +6,21 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>포토 오가나이저</title>
+<meta name="description" content="사진 속 위치와 날짜로 내가 다녀온 곳을 지도 위 발자취 쇼로 보여드려요. 사진은 업로드되지 않고 내 기기 안에서만 처리돼요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="포토 오가나이저">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="포토 오가나이저 — 사진 발자취 지도 쇼">
+<meta property="og:description" content="사진 속 위치와 날짜로 내가 다녀온 곳을 지도 위 발자취 쇼로 보여드려요. 사진은 업로드되지 않고 내 기기 안에서만 처리돼요.">
+<meta property="og:url" content="https://map.icecrews.com/">
+<meta property="og:image" content="https://map.icecrews.com/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="포토 오가나이저 — 사진 발자취 지도 쇼">
+<meta name="twitter:description" content="사진 속 위치와 날짜로 내가 다녀온 곳을 지도 위 발자취 쇼로 보여드려요. 사진은 업로드되지 않고 내 기기 안에서만 처리돼요.">
+<meta name="twitter:image" content="https://map.icecrews.com/og-image.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
@@ -101,6 +116,19 @@ body.fs-on{overflow:hidden}
 .music-panel input[type=range]{flex:1;min-height:36px;accent-color:var(--cyan)}
 #muCredit{font-size:12px;line-height:1.6;color:var(--dim)}
 #muCredit a{color:#a5f3fc}
+/* 유튜브 플레이어: 약관상 재생 중에 숨기거나 가리면 안 된다. 창을 닫아도 플레이어만 작게 남긴다.
+   iframe은 DOM에서 옮기면 다시 로드되므로 위치는 CSS로만 바꾼다. */
+.music-panel{max-height:calc(100% - 130px);overflow-y:auto;overscroll-behavior:contain}
+.yt-box{display:none;height:200px;min-width:200px;margin-top:8px;border-radius:10px;overflow:hidden;background:#000}
+.yt-box iframe,.yt-box>div{display:block;width:100%;height:100%;border:0}
+.music-panel.yt .yt-box{display:block;position:sticky;top:0;z-index:1}
+.music-panel.yt:not(.on){display:block;width:212px;padding:5px;overflow:hidden}
+.music-panel.yt:not(.on)>:not(.yt-box){display:none}
+.music-panel.yt:not(.on) .yt-box{margin:0;position:static}
+.yt-form{display:flex;gap:8px;margin-top:6px}
+.yt-form input{flex:1;min-width:0;min-height:38px;padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(15,22,48,.85);font-size:16px}
+#ytMsg{font-size:12px;line-height:1.6;color:var(--dim)}
+#ytMsg.bad{color:#fca5a5}
 /* transport chip */
 .transport{position:absolute;left:14px;bottom:122px;z-index:6;display:flex;align-items:center;gap:8px;
   background:rgba(6,10,26,.66);border:1px solid var(--line);border-radius:999px;padding:7px 13px 7px 9px;
@@ -108,7 +136,8 @@ body.fs-on{overflow:hidden}
 .transport.on{opacity:1;transform:none}
 .transport svg{width:22px;height:22px;fill:var(--amber);filter:drop-shadow(0 0 8px rgba(251,191,36,.8))}
 .transport small{color:var(--dim);font-weight:600}
-@media(max-width:560px){.transport{bottom:184px}.music-panel{bottom:170px}}
+@media(max-width:560px){.transport{bottom:184px}.music-panel{bottom:170px}
+  .music-panel{max-height:calc(100% - 182px)}.music-panel.yt.on{bottom:12px;max-height:calc(100% - 24px)}}
 /* stage bottom bar */
 .stage-bar{position:absolute;left:0;right:0;bottom:0;z-index:8;padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))*0);
   background:linear-gradient(180deg,transparent,rgba(3,5,14,.88) 38%)}
@@ -311,10 +340,14 @@ input[type=file],[hidden]{display:none!important}
     </div>
     <div class="music-panel" id="musicPanel" role="group" aria-label="배경음악">
       <div style="display:flex;align-items:center"><b style="flex:1">배경음악</b><button class="btn small" id="muClose" aria-label="음악 창 닫기">✕</button></div>
+      <div class="yt-box" id="ytBox"><div id="ytPlayer"></div></div>
       <select class="btn" id="muTrack" aria-label="곡 선택"></select>
       <div id="muCredit"></div>
       <div class="mu-row"><span style="font-size:13px">음량</span><input type="range" id="muVol" min="0" max="1" step="0.05" aria-label="음량"></div>
       <div class="mu-row"><button class="btn small" id="muToggle">음악 끄기</button><button class="btn small" id="muNext">다음 곡 ⏭</button><button class="btn small" id="muFile">내 파일</button></div>
+      <div class="mu-row"><label for="ytUrl" style="font-size:13px">유튜브 주소로 배경음악</label></div>
+      <div class="yt-form"><input type="url" id="ytUrl" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…" aria-describedby="ytMsg"><button class="btn small" id="ytApply">적용</button></div>
+      <div id="ytMsg" role="status"></div>
     </div>
     <div class="stage-bar">
       <div class="progress-row">
@@ -473,7 +506,8 @@ input[type=file],[hidden]{display:none!important}
     온라인이면 상세 지명을 찾으려고 장소별 대표 좌표(약 100m 단위)만 OpenStreetMap Nominatim에 보내요.<br>
     <a href="https://www.facebook.com/maps/attribution_terms" target="_blank" rel="noopener">© OpenStreetMap contributors, Map Data Legal Notices</a><br>
     지형: Terrain Tiles (Mapzen/Tilezen · SRTM, GMTED2010, ETOPO1 — U.S. Geological Survey, NOAA) · 경계·도로·강: Natural Earth<br>
-    음악 (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, 원곡 그대로 스트리밍): <span id="musicCredits"></span>
+    음악 (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, 원곡 그대로 스트리밍): <span id="musicCredits"></span><br>
+    유튜브 배경음악을 고르면 YouTube 플레이어를 불러오며, 이때 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a>이 적용돼요.
   </p>
 </div>
 
@@ -2468,6 +2502,7 @@ function paintCounts(k){
 function setFinale(on){
   $("finale").classList.toggle("on",on);$("stageShell").classList.toggle("fin",on);
   if(on)$("finale").scrollTop=0;
+  music.sync(); // 피날레가 유튜브 플레이어를 가리기 전에 멈춘다
 }
 function startFinale(){
   show.phase="finale";show.t=0;show.dur=2.8;
@@ -2614,14 +2649,47 @@ const TRACKS=[
   buckley("The Climb","고조되는 시네마틱","0/0b","Scott_Buckley_-_The_Climb"),
   macleod("Beauty Flow","몽환적인 전자음")
 ];
+/* ---- 유튜브 배경음악 ---- */
+/** 유튜브 주소에서 영상 ID(11자)를 꺼낸다. 공유 문구에 섞인 주소도 읽는다. 없으면 null. */
+function parseYouTubeId(text){
+  const m=String(text||"").match(/(?:^|[^\w.\/@-])((?:https?:\/\/)?(?:[\w-]+\.)*(?:youtube\.com|youtu\.be|youtube-nocookie\.com)\/[^\s<>"']*)/i);
+  if(!m)return null;
+  let u;try{u=new URL(/^https?:/i.test(m[1])?m[1]:"https://"+m[1]);}catch(e){return null;}
+  const host=u.hostname.toLowerCase().replace(/^(www|m|music)\./,""),seg=u.pathname.split("/").filter(Boolean);
+  let id=null;
+  if(host==="youtu.be")id=seg[0];
+  else if(host==="youtube.com"||host==="youtube-nocookie.com")
+    id=seg[0]==="watch"?u.searchParams.get("v"):["shorts","live","embed","v"].includes(seg[0])?seg[1]:null;
+  return id&&/^[\w-]{11}$/.test(id)?id:null;
+}
+let ytApi=null;
+/** IFrame Player API는 유튜브를 고른 뒤에만 불러온다. 실패하면 다음에 다시 시도할 수 있다. */
+function loadYouTubeApi(){
+  if(ytApi)return ytApi;
+  return ytApi=new Promise((ok,no)=>{
+    if(window.YT&&YT.Player){ok();return;}
+    const s=document.createElement("script");
+    const fail=()=>{clearTimeout(t);s.remove();ytApi=null;no(new Error("youtube api"));};
+    const t=setTimeout(fail,15000);
+    window.onYouTubeIframeAPIReady=()=>{clearTimeout(t);ok();};
+    s.src="https://www.youtube.com/iframe_api";s.onerror=fail;
+    document.head.appendChild(s);
+  });
+}
+const YT_ERRORS={2:"유튜브 주소가 올바르지 않아요.",5:"이 영상은 여기서 재생할 수 없어요.",
+  100:"삭제되었거나 비공개인 영상이에요.",101:"다른 사이트에서 재생을 막아 둔 영상이에요.",150:"다른 사이트에서 재생을 막아 둔 영상이에요.",
+  153:"이 화면에서는 유튜브를 재생할 수 없어요. map.icecrews.com에서 열어주세요."};
 const music=(function(){
   const el=$("bgm");
   let on=true,idx=0,custom=null,fails=0,silent=false,waiting=false,timer=0;
+  let ytId=null,ytTimer=0;
+  const yt={player:null,ready:false,playing:false,asked:false,pausing:false,userPaused:false};
   try{on=localStorage.getItem("po.music")!=="off";
     const v=parseFloat(localStorage.getItem("po.vol"));el.volume=v>=0&&v<=1?v:.6;}catch(e){el.volume=.6;}
   const save=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
   const wanted=()=>on&&!document.hidden&&(show.playing||show.phase==="finale");
   function credit(){
+    if(ytId)return'유튜브: <a href="https://www.youtube.com/watch?v='+ytId+'" target="_blank" rel="noopener">YouTube에서 보기</a>';
     if(custom)return"내 음악 파일: "+esc(custom);
     const t=TRACKS[idx];
     return'“<a href="'+t.src+'" target="_blank" rel="noopener">'+esc(t.title)+"</a>” "+esc(t.artist)+
@@ -2630,10 +2698,11 @@ const music=(function(){
   function paint(){
     $("btnMusic").textContent=!on?"♪ 음악 꺼짐":silent?"♪ 오프라인 무음":waiting?"♪ 눌러서 켜기":"♪ 음악 켜짐";
     $("muToggle").textContent=on?"음악 끄기":"음악 켜기";
-    $("muTrack").value=custom?"custom":String(idx);
+    $("muTrack").value=ytId?"yt":custom?"custom":String(idx);
     $("muCredit").innerHTML=silent&&!custom?"음악 서버에 연결할 수 없어 소리 없이 재생해요. 연결되면 다시 시도해요.":credit();
   }
   function load(i){
+    leaveYt();
     idx=(i+TRACKS.length)%TRACKS.length;
     if(custom&&el.src.indexOf("blob:")===0)URL.revokeObjectURL(el.src);
     custom=null;el.loop=false;el.src=TRACKS[idx].url;
@@ -2648,43 +2717,124 @@ const music=(function(){
       if(e&&e.name==="NotAllowedError"){clearTimeout(timer);waiting=true;paint();}
     }); // 그 밖의 오류는 error 이벤트가 처리한다
   }
+  /* 유튜브: 기존 오디오와 같은 sync()를 따르되, 피날레는 플레이어를 가리므로 그때 멈춘다. */
+  const ytWanted=()=>!!ytId&&on&&!document.hidden&&show.playing&&show.phase!=="finale";
+  function ytMsg(text,bad){$("ytMsg").textContent=text;$("ytMsg").classList.toggle("bad",!!bad);}
+  function leaveYt(){
+    if(!ytId)return;
+    ytId=null;ytPause();clearTimeout(ytTimer);waiting=false;ytMsg("");
+    $("musicPanel").classList.remove("yt");
+  }
+  function ytPause(){
+    if(!yt.ready||!(yt.playing||yt.asked))return;
+    yt.pausing=yt.playing;yt.playing=false;yt.player.pauseVideo();
+  }
+  function ytPlay(){
+    yt.asked=true;yt.player.playVideo();
+    clearTimeout(ytTimer);
+    ytTimer=setTimeout(()=>{yt.asked=false;if(ytWanted()&&!yt.playing&&!yt.userPaused)ytBlocked();},8000);
+  }
+  function ytBlocked(){waiting=true;ytMsg("자동 재생이 막혔어요. 플레이어의 ▶를 눌러주세요.");paint();}
+  function ytSync(){
+    if(!yt.ready)return;
+    if(ytWanted()){if(!yt.playing&&!yt.userPaused&&!waiting)ytPlay();}
+    else{yt.userPaused=false;ytPause();}
+  }
+  function ytState(s){
+    if(s===1){
+      const ours=yt.asked;
+      clearTimeout(ytTimer);yt.playing=true;yt.asked=yt.pausing=yt.userPaused=false;waiting=false;
+      if(!ytId){ytPause();return;}
+      ytMsg("쇼와 함께 재생되고 멈춰요.");
+      // 플레이어의 ▶를 직접 누르면 쇼가 멈춰 있어도 미리 들을 수 있다
+      if(!ours&&!on){on=true;save("po.music","on");}
+      if(!ytWanted()&&(ours||document.hidden))ytPause();
+    }else if(s===2){
+      if(yt.pausing){yt.pausing=yt.asked=false;ytSync();}
+      else if(yt.playing){yt.playing=false;if(ytWanted())yt.userPaused=true;} // 플레이어에서 직접 멈춤
+    }else if(s===3)clearTimeout(ytTimer);
+    else if(s===0){yt.playing=false;if(ytWanted()){yt.player.seekTo(0,true);ytPlay();}} // 반복 재생
+    paint();
+  }
+  /** 재생할 수 없으면 이유를 알리고 무료 음원으로 돌아간다. */
+  function ytFail(msg,forget){
+    if(!ytId)return;
+    if(forget)save("po.src","free");
+    load(idx);retry();ytMsg(msg+" 무료 음원으로 바꿨어요.",true);toast(msg);
+  }
+  function ytCreate(){
+    const first=ytId,vars={playsinline:1,rel:0,fs:0};
+    if(/^https?:$/.test(location.protocol))vars.origin=location.origin;
+    yt.player=new YT.Player("ytPlayer",{width:"100%",height:"200",videoId:first,playerVars:vars,events:{
+      onReady(){yt.ready=true;yt.player.setVolume(Math.round(el.volume*100));
+        if(ytId&&ytId!==first)yt.player.cueVideoById(ytId);
+        sync();},
+      onStateChange(e){ytState(e.data);},
+      onAutoplayBlocked(){clearTimeout(ytTimer);yt.asked=false;if(ytWanted())ytBlocked();},
+      onError(e){ytFail(YT_ERRORS[e.data]||"유튜브 영상을 재생하지 못했어요.",true);}
+    }});
+  }
+  function ytUse(id){
+    clearTimeout(timer);clearTimeout(ytTimer);el.pause();
+    if(custom){URL.revokeObjectURL(el.src);custom=null;}
+    ytId=id;yt.playing=yt.asked=yt.pausing=yt.userPaused=false;
+    $("musicPanel").classList.add("yt");
+    ytMsg("쇼를 시작하면 함께 재생돼요.");
+    if(yt.ready)yt.player.cueVideoById(id);
+    else if(!yt.player)loadYouTubeApi().then(()=>{if(ytId&&!yt.player)ytCreate();},
+      ()=>ytFail("유튜브에 연결할 수 없어요. 인터넷 연결을 확인해주세요.",false));
+    retry();
+  }
   function goSilent(){silent=true;el.pause();paint();
-    clearTimeout(timer);timer=setTimeout(()=>{if(silent&&wanted())retry();},30000);} // 쇼는 소리 없이 계속, 30초 뒤 재시도
+    clearTimeout(timer);timer=setTimeout(()=>{if(silent&&!ytId&&wanted())retry();},30000);} // 쇼는 소리 없이 계속, 30초 뒤 재시도
   function failed(){
+    if(ytId)return;
     if(custom){toast("이 음악 파일은 재생할 수 없어요.");return;}
     if(++fails>=TRACKS.length||(fails>1&&navigator.onLine===false)){goSilent();return;}
     load(idx+1);paint();if(wanted())play();
   }
   function sync(){
+    if(ytId){if(!el.paused)el.pause();ytSync();paint();return;}
     if(wanted()){if(el.paused&&!waiting&&!silent)play();}
     else{if(!silent)clearTimeout(timer);if(!el.paused)el.pause();}
     paint();
   }
   function retry(){fails=0;silent=false;waiting=false;sync();}
   el.addEventListener("error",()=>{if(el.src)failed();});
-  el.addEventListener("playing",()=>{clearTimeout(timer);fails=0;silent=false;waiting=false;
-    if(!wanted())el.pause();paint();});
-  el.addEventListener("ended",()=>{if(!custom){load(idx+1);sync();}});
+  el.addEventListener("playing",()=>{clearTimeout(timer);fails=0;silent=false;
+    if(ytId){el.pause();return;}
+    waiting=false;if(!wanted())el.pause();paint();});
+  el.addEventListener("ended",()=>{if(!custom&&!ytId){load(idx+1);sync();}});
   addEventListener("online",()=>{if(silent)retry();});
   document.addEventListener("visibilitychange",sync);
   // 브라우저가 자동 재생을 막으면 첫 터치 때 시작한다
   ["click","touchend","keydown"].forEach(ev=>document.addEventListener(ev,()=>{
     if(waiting){waiting=false;sync();}},{passive:true}));
   $("muTrack").innerHTML=TRACKS.map((t,i)=>'<option value="'+i+'">'+esc(t.title)+" — "+esc(t.artist)+
-    " · "+esc(t.mood)+"</option>").join("")+'<option value="custom" hidden>내 음악 파일</option>';
+    " · "+esc(t.mood)+"</option>").join("")+'<option value="custom" hidden>내 음악 파일</option><option value="yt" hidden>유튜브</option>';
   $("musicCredits").innerHTML=TRACKS.map(t=>'“<a href="'+t.src+'" target="_blank" rel="noopener">'+
     esc(t.title)+"</a>” "+esc(t.artist)).join(", ");
   $("muVol").value=el.volume;
   const api={sync,
-    pick(i){load(i);on=true;save("po.music","on");retry();},
-    next(){api.pick(custom?idx:idx+1);},
+    pick(i){load(i);on=true;save("po.src","free");save("po.music","on");retry();},
+    next(){api.pick(custom||ytId?idx:idx+1);},
     toggle(){on=!on;save("po.music",on?"on":"off");if(on)retry();else sync();},
-    volume(v){el.volume=clamp(v,0,1);save("po.vol",el.volume);},
-    file(f){if(el.src.indexOf("blob:")===0)URL.revokeObjectURL(el.src);
+    volume(v){el.volume=clamp(v,0,1);save("po.vol",el.volume);
+      if(yt.ready){yt.player.setVolume(Math.round(clamp(v,0,1)*100));if(v>0)yt.player.unMute();}},
+    youtube(text){
+      const id=parseYouTubeId(text);
+      if(!id){ytMsg("유튜브 영상 주소가 아니에요. 영상의 공유 버튼에서 복사한 주소를 붙여넣어 주세요.",true);return false;}
+      on=true;save("po.music","on");save("po.src","yt");save("po.yt","https://youtu.be/"+id);
+      ytUse(id);return true;},
+    restore(){ // 지난번 유튜브 주소. 재생은 쇼를 시작할 때만 한다
+      try{const url=localStorage.getItem("po.yt"),id=parseYouTubeId(url);if(!id)return;
+        $("ytUrl").value=url;if(localStorage.getItem("po.src")==="yt")ytUse(id);}catch(e){}},
+    file(f){leaveYt();save("po.src","free");if(el.src.indexOf("blob:")===0)URL.revokeObjectURL(el.src);
       custom=f.name;el.loop=true;el.src=URL.createObjectURL(f);on=true;save("po.music","on");retry();
       toast("배경음악을 넣었어요: "+f.name);}
   };
   paint();
+  api.restore();
   return api;
 })();
 $("btnMusic").addEventListener("click",()=>$("musicPanel").classList.toggle("on"));
@@ -2694,6 +2844,8 @@ $("muNext").addEventListener("click",()=>music.next());
 $("muFile").addEventListener("click",()=>$("inBgm").click());
 $("muTrack").addEventListener("change",e=>{if(e.target.value!=="custom")music.pick(+e.target.value);});
 $("muVol").addEventListener("input",e=>music.volume(+e.target.value));
+$("ytApply").addEventListener("click",()=>{if(music.youtube($("ytUrl").value))$("ytUrl").blur();else $("ytUrl").focus();});
+$("ytUrl").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();$("ytApply").click();}});
 
 /* ================= wiring ================= */
 $("btnPlay").addEventListener("click",playShow);

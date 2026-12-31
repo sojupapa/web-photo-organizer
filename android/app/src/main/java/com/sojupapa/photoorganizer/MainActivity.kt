@@ -127,6 +127,7 @@ class MainActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 // 음악 출처·라이선스 링크는 앱 화면을 덮지 않고 브라우저로 연다.
+                if (!req.isForMainFrame) return false // 유튜브 플레이어(iframe) 안의 이동은 그대로 둔다
                 val scheme = req.url.scheme
                 if (scheme != "https" && scheme != "http") return false
                 try { startActivity(Intent(Intent.ACTION_VIEW, req.url)) } catch (e: Exception) { }
@@ -135,6 +136,7 @@ class MainActivity : Activity() {
 
             override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): WebResourceResponse? {
                 val url = req.url.toString()
+                if (url == PAGE_URL) return WebResourceResponse("text/html", "utf-8", assets.open("index.html"))
                 if (url.startsWith("https://appassets.androidplatform.net/thumb/")) {
                     val id = url.substringAfterLast('/').toLongOrNull() ?: return null
                     val uri = thumbs[id] ?: return null
@@ -145,15 +147,15 @@ class MainActivity : Activity() {
                             contentResolver, id, MediaStore.Images.Thumbnails.MINI_KIND, null)
                         val out = ByteArrayOutputStream()
                         bmp.compress(Bitmap.CompressFormat.JPEG, 82, out)
-                        // 페이지(file://)와 출처가 달라서, 이 헤더가 없으면 요약 카드 캔버스를 PNG로 뽑을 수 없다.
-                        WebResourceResponse("image/jpeg", null, 200, "OK",
-                            mapOf("Access-Control-Allow-Origin" to "*"), ByteArrayInputStream(out.toByteArray()))
+                        // 페이지와 출처가 같아 CORS 헤더 없이 요약 카드를 뽑을 수 있다.
+                        // 헤더를 "*"로 열면 외부 iframe(유튜브)이 사진 썸네일을 읽을 수 있으므로 붙이지 않는다.
+                        WebResourceResponse("image/jpeg", null, ByteArrayInputStream(out.toByteArray()))
                     } catch (e: Exception) { null }
                 }
                 return null
             }
         }
-        web.loadUrl("file:///android_asset/index.html")
+        web.loadUrl(PAGE_URL)
         requestPerms()
     }
 
@@ -687,5 +689,8 @@ class MainActivity : Activity() {
 
     private companion object {
         const val CARD_ALBUM = "포토오가나이저"
+        // 앱에 든 index.html을 https 주소로 연다(shouldInterceptRequest가 응답하며 네트워크로 나가지 않는다).
+        // file://로 열면 Referer가 없어 유튜브 플레이어가 재생을 거부한다(오류 153).
+        const val PAGE_URL = "https://appassets.androidplatform.net/index.html"
     }
 }
