@@ -116,21 +116,17 @@ body.fs-on{overflow:hidden}
 .music-panel input[type=range]{flex:1;min-height:36px;accent-color:var(--cyan)}
 #muCredit{font-size:12px;line-height:1.6;color:var(--dim)}
 #muCredit a{color:#a5f3fc}
-/* 유튜브 플레이어: 재생 중에는 숨기지 않는다. 창을 닫으면 조작 막대 바로 위 구석에 120x68로 남긴다.
-   iframe은 DOM에서 옮기면 다시 로드되므로 위치는 CSS로만 바꾼다. --bar-h는 조작 막대의 실제 높이(JS가 잰다). */
+/* 유튜브 플레이어는 음악 창이 열려 있을 때만 보인다. 닫으면 창 전체를 투명한 1px로 잘라 소리만 남긴다.
+   display:none이나 DOM 이동은 재생을 끊을 수 있어 쓰지 않는다. 자식을 하나씩 숨기지 않으므로 창 조각이 남지 않는다. */
 .music-panel{max-height:calc(100% - 130px);overflow-y:auto;overscroll-behavior:contain}
+.mu-head{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:2;background:#080c20}
 .yt-box{display:none;height:200px;min-width:200px;margin-top:8px;border-radius:10px;overflow:hidden;background:#000}
 .yt-box iframe,.yt-box>div{display:block;width:100%;height:100%;border:0}
-.music-panel.yt .yt-box{display:block;position:sticky;top:0;z-index:1}
-.music-panel:not(.yt) #ytStop,.yt-mini-stop,.yt-expand{display:none}
-.music-panel.yt:not(.on){display:flex;width:auto;padding:0;overflow:hidden;border-radius:10px;bottom:calc(var(--bar-h,162px) + 8px)}
-.music-panel.yt:not(.on)>:not(.yt-box):not(.yt-mini-stop){display:none}
-.music-panel.yt:not(.on) .yt-box{flex:none;width:120px;height:68px;min-width:0;margin:0;border-radius:0;position:relative}
-.music-panel.yt:not(.on) .yt-mini-stop{display:block;flex:none;width:36px;height:68px;padding:0;border:0;background:none;font-size:15px}
-/* iframe은 터치를 페이지에 넘기지 않으므로, 작을 때만 투명 버튼으로 탭을 받아 확대한다 */
-.music-panel.yt:not(.on) .yt-expand{display:block;position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent}
-/* 작은 플레이어와 사진 카드가 겹치지 않게 비켜 준다 */
-.stage-shell.yt-mini .photo-pop{right:184px}
+.music-panel.yt .yt-box{display:block}
+.music-panel:not(.yt) #ytStop{display:none}
+.music-panel.yt:not(.on){display:block;left:0;right:auto;top:0;bottom:auto;z-index:0;width:1px;height:1px;padding:0;border:0;
+  border-radius:0;box-shadow:none;overflow:hidden;opacity:0;pointer-events:none}
+.music-panel.yt:not(.on) .yt-box{position:absolute;left:0;top:0;width:200px;margin:0;border-radius:0}
 .yt-form{display:flex;gap:8px;margin-top:6px}
 .yt-form input{flex:1;min-width:0;min-height:38px;padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(15,22,48,.85);font-size:16px}
 #ytMsg{font-size:12px;line-height:1.6;color:var(--dim)}
@@ -143,8 +139,7 @@ body.fs-on{overflow:hidden}
 .transport svg{width:22px;height:22px;fill:var(--amber);filter:drop-shadow(0 0 8px rgba(251,191,36,.8))}
 .transport small{color:var(--dim);font-weight:600}
 @media(max-width:560px){.transport{bottom:184px}.music-panel{bottom:170px}
-  .music-panel{max-height:calc(100% - 182px)}.music-panel.yt.on{bottom:12px;max-height:calc(100% - 24px)}
-  .stage-shell.yt-mini .photo-pop{right:14px;bottom:calc(var(--bar-h,162px) + 90px);width:34vw}}
+  .music-panel{max-height:calc(100% - 182px)}.music-panel.yt.on{bottom:12px;max-height:calc(100% - 24px)}}
 /* stage bottom bar */
 .stage-bar{position:absolute;left:0;right:0;bottom:0;z-index:8;padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))*0);
   background:linear-gradient(180deg,transparent,rgba(3,5,14,.88) 38%)}
@@ -346,9 +341,8 @@ input[type=file],[hidden]{display:none!important}
       </div>
     </div>
     <div class="music-panel" id="musicPanel" role="group" aria-label="배경음악">
-      <div style="display:flex;align-items:center;gap:8px"><b style="flex:1">배경음악</b><button class="btn small" id="ytStop">■ 유튜브 정지</button><button class="btn small" id="muClose" aria-label="음악 창 닫기" title="창 닫기 (음악은 계속)">✕</button></div>
-      <button class="yt-mini-stop" id="ytMiniStop" aria-label="유튜브 정지" title="유튜브 정지">■</button>
-      <div class="yt-box" id="ytBox"><div id="ytPlayer"></div><button class="yt-expand" id="ytExpand" aria-label="유튜브 플레이어 크게 보기"></button></div>
+      <div class="mu-head"><b style="flex:1">배경음악</b><button class="btn small" id="ytStop">■ 유튜브 정지</button><button class="btn small" id="muClose" aria-label="음악 창 닫기" title="창 닫기 (음악은 계속)">✕</button></div>
+      <div class="yt-box" id="ytBox"><div id="ytPlayer"></div></div>
       <select class="btn" id="muTrack" aria-label="곡 선택"></select>
       <div id="muCredit"></div>
       <div class="mu-row"><span style="font-size:13px">음량</span><input type="range" id="muVol" min="0" max="1" step="0.05" aria-label="음량"></div>
@@ -2510,7 +2504,7 @@ function paintCounts(k){
 function setFinale(on){
   $("finale").classList.toggle("on",on);$("stageShell").classList.toggle("fin",on);
   if(on)$("finale").scrollTop=0;
-  music.sync(); // 피날레가 유튜브 플레이어를 가리기 전에 멈춘다
+  music.sync(); // 피날레에서 음악 창이 사라지기 전에 유튜브를 멈춘다
 }
 function startFinale(){
   show.phase="finale";show.t=0;show.dur=2.8;
@@ -2687,17 +2681,17 @@ function loadYouTubeApi(){
 const YT_ERRORS={2:"유튜브 주소가 올바르지 않아요.",5:"이 영상은 여기서 재생할 수 없어요.",
   100:"삭제되었거나 비공개인 영상이에요.",101:"다른 사이트에서 재생을 막아 둔 영상이에요.",150:"다른 사이트에서 재생을 막아 둔 영상이에요.",
   153:"이 화면에서는 유튜브를 재생할 수 없어요. map.icecrews.com에서 열어주세요."};
-/** 음악 창을 열거나 닫는다. 유튜브를 쓰는 중에 닫으면 작은 플레이어로 줄어들고 재생은 이어진다. */
+/** 음악 창을 열거나 닫는다. 유튜브를 쓰는 중에 닫으면 플레이어까지 숨고 소리만 이어진다. */
 function setMusicPanel(open){
   const p=$("musicPanel");
   p.classList.toggle("on",open);
+  p.inert=!open; // 숨은 창의 버튼과 플레이어에 초점이 가지 않게 한다
   if(open)p.scrollTop=0;
-  $("stageShell").classList.toggle("yt-mini",!open&&p.classList.contains("yt"));
 }
 function setYtMode(on){
   const p=$("musicPanel");
   p.classList.toggle("yt",on);
-  $("stageShell").classList.toggle("yt-mini",on&&!p.classList.contains("on"));
+  p.inert=!p.classList.contains("on");
 }
 const music=(function(){
   const el=$("bgm");
@@ -2737,7 +2731,7 @@ const music=(function(){
       if(e&&e.name==="NotAllowedError"){clearTimeout(timer);waiting=true;paint();}
     }); // 그 밖의 오류는 error 이벤트가 처리한다
   }
-  /* 유튜브: 기존 오디오와 같은 sync()를 따르되, 피날레는 플레이어를 가리므로 그때 멈춘다. */
+  /* 유튜브: 기존 오디오와 같은 sync()를 따르되, 피날레에서는 음악 창이 사라지므로 그때 멈춘다. */
   const ytWanted=()=>!!ytId&&on&&!document.hidden&&show.playing&&show.phase!=="finale";
   function ytMsg(text,bad){$("ytMsg").textContent=text;$("ytMsg").classList.toggle("bad",!!bad);}
   function leaveYt(){
@@ -2764,7 +2758,7 @@ const music=(function(){
     clearTimeout(ytTimer);
     ytTimer=setTimeout(()=>{yt.asked=false;if(ytWanted()&&!yt.playing&&!yt.userPaused)ytBlocked();},8000);
   }
-  function ytBlocked(){waiting=true;ytMsg("자동 재생이 막혔어요. 플레이어의 ▶를 눌러주세요.");paint();}
+  function ytBlocked(){waiting=true;ytMsg("자동 재생이 막혔어요. 화면을 한 번 누르면 시작돼요. 안 되면 플레이어의 ▶를 눌러주세요.");paint();}
   function ytSync(){
     if(!yt.ready)return;
     if(ytWanted()){if(!yt.playing&&!yt.userPaused&&!waiting)ytPlay();}
@@ -2775,7 +2769,7 @@ const music=(function(){
       const ours=yt.asked;
       clearTimeout(ytTimer);yt.playing=true;yt.asked=yt.pausing=yt.userPaused=false;waiting=false;
       if(!ytId){ytPause();return;}
-      ytMsg("쇼와 함께 재생되고 멈춰요. 창을 닫으면 작게 줄어들어요.");
+      ytMsg("쇼와 함께 재생되고 멈춰요. 창을 닫아도 소리는 이어져요.");
       // 플레이어의 ▶를 직접 누르면 쇼가 멈춰 있어도 미리 들을 수 있다
       if(!ours&&!on){on=true;save("po.music","on");}
       if(!ytWanted()&&(ours||document.hidden))ytPause();
@@ -2876,23 +2870,14 @@ const music=(function(){
 })();
 $("btnMusic").addEventListener("click",()=>setMusicPanel(!$("musicPanel").classList.contains("on")));
 $("muClose").addEventListener("click",()=>setMusicPanel(false));
-$("ytExpand").addEventListener("click",()=>setMusicPanel(true));
-$("ytStop").addEventListener("click",()=>music.stopYoutube());
-$("ytMiniStop").addEventListener("click",()=>music.stopYoutube());
-// 조작 막대는 폭과 버튼 글자에 따라 줄 수가 달라진다. 작은 플레이어가 버튼을 가리지 않게 실제 높이를 잰다
-(function(){
-  const bar=document.querySelector(".stage-bar");
-  const measure=()=>{if(bar.offsetHeight)$("stageShell").style.setProperty("--bar-h",bar.offsetHeight+"px");};
-  measure();
-  if(window.ResizeObserver)new ResizeObserver(measure).observe(bar);else addEventListener("resize",measure);
-})();
+$("ytStop").addEventListener("click",()=>{music.stopYoutube();setMusicPanel(false);});
 $("muToggle").addEventListener("click",()=>music.toggle());
 $("muNext").addEventListener("click",()=>music.next());
 $("muFile").addEventListener("click",()=>$("inBgm").click());
 $("muTrack").addEventListener("change",e=>{if(e.target.value!=="custom")music.pick(+e.target.value);});
 $("muVol").addEventListener("input",e=>music.volume(+e.target.value));
 $("ytApply").addEventListener("click",()=>{if(music.youtube($("ytUrl").value)){
-  $("ytUrl").blur();setMusicPanel(false);toast("작은 플레이어를 누르면 크게 볼 수 있어요.");}else $("ytUrl").focus();});
+  $("ytUrl").blur();setMusicPanel(false);toast("유튜브 음악을 넣었어요. 끄려면 ♪ 음악에서 정지를 누르세요.");}else $("ytUrl").focus();});
 $("ytUrl").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();$("ytApply").click();}});
 
 /* ================= wiring ================= */
