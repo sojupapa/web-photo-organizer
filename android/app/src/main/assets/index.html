@@ -342,30 +342,39 @@ input[type=file],[hidden]{display:none!important}
     <section class="panel" id="pickerPanel">
       <h2>사진 고르기</h2>
       <p>사진의 <b>위치(GPS)와 날짜</b>만 이 기기 안에서 읽어요. 사진은 어디에도 <b>업로드되지 않아요.</b></p>
+      <div class="note amber" id="browserWarn"><b>삼성 브라우저·Chrome 등 Galaxy 일반 브라우저</b>에서는 사진 위치가 지워져 안 읽힐 수 있어요. <b>카카오톡 안에서 열거나 앱/ZIP</b>을 쓰세요.</div>
       <div class="pick-grid">
-        <button class="pick hot" id="pickZip">
-          <span class="ico">🗜️</span>
-          <span><b>ZIP 압축 파일로 가져오기<span class="badge">Galaxy 가장 확실</span></b>
-          <span>Galaxy는 사진첩이든 파일 앱이든, 브라우저로 사진을 넘길 때 <b>위치(GPS)를 지워서</b> 줘요. 하지만 ZIP 파일 안의 원본은 지워지지 않아요. 이 페이지가 ZIP을 이 기기 안에서 풀어 원본 위치를 그대로 읽어요.</span>
-          <span class="zip-steps"><b>①</b> 내 파일 앱 → <b>내장 저장공간 → DCIM → Camera</b><br>
-          <b>②</b> 사진 길게 눌러 선택 → <b>전체 선택</b> (영상은 빼도 돼요)<br>
-          <b>③</b> 오른쪽 위 <b>⋮ → 압축</b> 눌러 ZIP 만들기<br>
-          <b>④</b> 이 버튼을 눌러 만들어진 <b>.zip 파일</b> 선택</span></span>
-        </button>
-        <button class="pick" id="pickFileApp">
-          <span class="ico">🗂️</span>
-          <span><b>파일 앱으로 선택<span class="badge warn">Galaxy는 위치 지워짐</span></b>
-          <span>내 파일 앱에서 <b>DCIM → Camera</b> 원본을 직접 골라도, Galaxy가 브라우저에 넘기는 순간 위치를 지우는 경우가 확인됐어요. 위치가 안 읽히면 위의 ZIP 방식을 쓰세요.</span></span>
+        <button class="pick hot" id="pickKakao">
+          <span class="ico">💬</span>
+          <span><b>카카오톡에서 열어 사진 선택<span class="badge">Galaxy 추천</span></b>
+          <span>이 페이지 링크를 카카오톡으로 보내고(<b>나에게 보내기</b> 등), <b>카카오톡 안에서 열어</b> 사진을 고르면 위치가 그대로 인식돼요.</span>
+          <span class="zip-steps"><b>①</b> 이 페이지 링크를 카카오톡 <b>나와의 채팅</b>에 보내기<br>
+          <b>②</b> 카카오톡에서 그 <b>링크를 눌러</b> 열기<br>
+          <b>③</b> 카카오톡 안에서 <b>이 버튼</b>을 눌러 사진 선택</span></span>
         </button>
         <button class="pick" id="pickAlbum">
           <span class="ico">🖼️</span>
-          <span><b>사진첩에서 선택<span class="badge warn">위치 지워질 수 있음</span></b>
-          <span>안드로이드 사진 선택창은 보안 때문에 위치를 지워서 넘겨요. 날짜만으로 정리할 때 쓰세요.</span></span>
+          <span><b>사진첩에서 선택<span class="badge warn">일반 브라우저는 위치 지워질 수 있음</span></b>
+          <span>카카오톡 안에서 열었다면 이 버튼으로 골라도 돼요. Galaxy 일반 브라우저에서는 위치가 지워질 수 있으니, 날짜만으로 정리할 때 쓰세요.</span></span>
+        </button>
+        <button class="pick" id="pickFileApp">
+          <span class="ico">🗂️</span>
+          <span><b>파일 앱으로 선택<span class="badge warn">일반 브라우저는 위치 지워질 수 있음</span></b>
+          <span>내 파일 앱의 <b>DCIM → Camera</b>에서 원본을 직접 골라요. Galaxy 일반 브라우저에서는 이렇게 골라도 위치가 지워질 수 있어요. 위치가 안 읽히면 카카오톡 안에서 열어 다시 골라보세요.</span></span>
         </button>
         <button class="pick" id="pickFolder">
           <span class="ico">💻</span>
           <span><b>컴퓨터 폴더 통째로 선택</b>
           <span>PC에서 사진 폴더 하나를 고르면 안의 사진을 전부 읽어요. 하위 폴더까지 포함하고, 위치도 그대로 살아 있어요.</span></span>
+        </button>
+        <button class="pick" id="pickZip">
+          <span class="ico">🗜️</span>
+          <span><b>ZIP 압축 파일로 가져오기<span class="badge warn">안 될 때 확실한 방법</span></b>
+          <span>카카오톡으로도 위치가 안 읽힐 때 쓰세요. ZIP 파일 안의 원본은 위치(GPS)가 지워지지 않아요. 이 페이지가 ZIP을 이 기기 안에서 풀어 원본 위치를 그대로 읽어요.</span>
+          <span class="zip-steps"><b>①</b> 내 파일 앱 → <b>내장 저장공간 → DCIM → Camera</b><br>
+          <b>②</b> 사진 길게 눌러 선택 → <b>전체 선택</b> (영상은 빼도 돼요)<br>
+          <b>③</b> 오른쪽 위 <b>⋮ → 압축</b> 눌러 ZIP 만들기<br>
+          <b>④</b> 이 버튼을 눌러 만들어진 <b>.zip 파일</b> 선택</span></span>
         </button>
       </div>
       <div id="loadWrap">
@@ -392,9 +401,16 @@ input[type=file],[hidden]{display:none!important}
         <p>어떤 방법이든 원본에 위치가 남아 있어야 읽을 수 있고, 모든 기기에서 된다고 보장하지는 못해요.</p>
       </details>
       <details id="galaxyGuide">
-        <summary>Galaxy에서 위치가 안 읽히는 이유와 해결법</summary>
-        <p><b>휴대폰 보안 설정을 잘못 건드린 게 아니에요.</b> 안드로이드는 앱이 사진 위치를 읽으려면 별도 권한(<code>ACCESS_MEDIA_LOCATION</code>)이 필요한데, 브라우저는 이 권한을 받지 못해요. 그래서 사진첩으로 고르든 <b>내 파일 앱으로 원본을 직접 고르든</b>, Galaxy가 브라우저에 넘기는 사진 사본에서는 <b>위치(GPS)만 지워져</b> 있어요. 갤러리에서는 위치가 보여도 브라우저가 받는 파일에는 없는 이유예요. 브라우저 권한 설정에서 위치·사진을 허용해도 이 삭제는 막을 수 없어요.</p>
-        <h3>해결법 — ZIP으로 가져오기 (가장 확실)</h3>
+        <summary>Galaxy에서 위치가 안 읽힐 때 — 카카오톡으로 여는 방법</summary>
+        <p><b>휴대폰 보안 설정을 잘못 건드린 게 아니에요.</b> 안드로이드는 앱이 사진 위치를 읽으려면 별도 권한(<code>ACCESS_MEDIA_LOCATION</code>)이 필요한데, 삼성 브라우저·Chrome 같은 일반 브라우저는 이 권한을 받지 못해요. 그래서 사진첩으로 고르든 <b>내 파일 앱으로 원본을 직접 고르든</b>, Galaxy가 브라우저에 넘기는 사진 사본에서는 <b>위치(GPS)만 지워져</b> 있어요. 갤러리에서는 위치가 보여도 브라우저가 받는 파일에는 없는 이유예요. 브라우저 권한 설정에서 위치·사진을 허용해도 이 삭제는 막을 수 없어요.</p>
+        <h3>해결법 1 — 카카오톡 안에서 열기 (추천)</h3>
+        <ol>
+          <li>이 페이지 링크를 카카오톡 <b>나와의 채팅</b>(나에게 보내기)이나 아무 채팅방에 보내세요.</li>
+          <li>카카오톡에서 그 <b>링크를 눌러</b> 카카오톡 안에서 페이지를 여세요. 다른 브라우저로 열면 위치가 다시 지워질 수 있어요.</li>
+          <li><b>카카오톡에서 열어 사진 선택</b> 버튼을 누르고 사진을 고르세요.</li>
+        </ol>
+        <p>실제 휴대폰에서 이 방법으로 위치가 읽히는 걸 확인했어요. 다만 기기나 카카오톡 버전에 따라 다를 수 있으니, 안 되면 아래 ZIP 방법을 쓰세요.</p>
+        <h3>해결법 2 — ZIP으로 가져오기 (안 될 때 확실한 방법)</h3>
         <ol>
           <li><b>내 파일</b> 앱을 열고 <b>내장 저장공간 → DCIM → Camera</b>로 들어가세요. 카메라 원본이 있는 폴더예요.</li>
           <li>사진을 길게 눌러 선택 모드로 바꾸고, 위쪽 <b>전체 선택</b>을 누르세요. 영상이 섞여 있어도 이 페이지가 자동으로 걸러내요. 다만 ZIP 용량이 커지니, 가능하면 영상은 선택에서 빼주세요.</li>
@@ -1056,6 +1072,12 @@ function isZipFile(f){
     f.type==="application/x-zip-compressed"||f.type==="application/x-zip";
 }
 const IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const IN_KAKAO=/KAKAOTALK/i.test(navigator.userAgent);
+// 위치를 못 읽었을 때: 카카오톡을 먼저, ZIP을 그다음으로 안내한다. 이미 카카오톡 안이면 ZIP만 안내한다
+const ZIP_TIP='<b>내 파일 → DCIM → Camera → 전체 선택 → ⋮ → 압축</b>으로 ZIP을 만든 뒤 <b>ZIP 압축 파일로 가져오기</b>로 골라보세요.';
+const GPS_TIP=IN_KAKAO
+  ?'카카오톡 안에서도 위치가 안 읽히면, '+ZIP_TIP
+  :'<b>① 카카오톡:</b> 이 페이지 링크를 카카오톡으로 보내(나에게 보내기 등) <b>카카오톡 안에서 열고</b> 사진을 다시 골라보세요.<br><b>② 그래도 안 되면 ZIP:</b> '+ZIP_TIP;
 async function finishLoad(gpsCount,sourceLabel){
   buildStops();
   await materializeReps();
@@ -1072,9 +1094,8 @@ async function finishLoad(gpsCount,sourceLabel){
         'iOS 사진 선택기가 위치를 제거했거나, 찍을 때 위치가 기록되지 않았을 수 있어요. 아래 아이폰 안내를 펼쳐뒀어요.</div>';
     }else{
       html='<div class="note red"><b>위치를 하나도 읽지 못했어요.</b> 사진 '+total.toLocaleString()+'장은 읽었지만 GPS가 전부 비어 있어요. '+
-        'Galaxy가 브라우저로 넘길 때 위치를 지운 거예요. 파일 앱으로 골라도 마찬가지예요.<br>'+
-        '<b>내 파일 → DCIM → Camera → 전체 선택 → ⋮ → 압축</b>으로 ZIP을 만든 뒤, '+
-        '<b>ZIP 압축 파일로 가져오기</b>로 그 ZIP을 골라보세요. 아래 안내를 펼쳐뒀어요.</div>';
+        '사진을 넘겨받을 때 위치가 지워졌거나, 찍을 때 위치가 기록되지 않았을 수 있어요.<br>'+
+        GPS_TIP+'<br>아래 안내를 펼쳐뒀어요.</div>';
     }
     $(IS_IOS?"iosGuide":"galaxyGuide").open=true;
   }else if(gpsCount<total){
@@ -1086,7 +1107,9 @@ async function finishLoad(gpsCount,sourceLabel){
   if(state.filteredVideos>0)html+='<div class="note amber">영상 '+state.filteredVideos.toLocaleString()+'개는 자동으로 제외했어요.</div>';
   $("pickResult").innerHTML=html;
   toast(gpsCount>0?"위치 "+gpsCount.toLocaleString()+"장 확인 · 장소 "+state.stops.length+"곳으로 정리했어요"
-                 :(sourceLabel==="zip"?"ZIP 원본에도 위치가 없어요":"위치를 읽지 못했어요. ZIP 방식으로 다시 해보세요"));
+                 :(sourceLabel==="zip"?"ZIP 원본에도 위치가 없어요":IS_IOS?"위치를 읽지 못했어요. 아래 아이폰 안내를 확인해보세요"
+                 :IN_KAKAO?"위치를 읽지 못했어요. ZIP 방식으로 다시 해보세요"
+                 :"위치를 읽지 못했어요. 카카오톡 안에서 열어 다시 골라보세요"));
   if(state.stops.length)document.querySelector(".stage-shell").scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function loadFiles(fileList,sourceLabel){
@@ -1178,7 +1201,7 @@ function renderTab(){
   if(activeTab==="stops"){
     body.innerHTML=state.stops.length
       ?'<div class="stop-list">'+state.stops.map(stopCard).join("")+'</div>'
-      :'<div class="empty"><span class="big-ico">🗺️</span>위치가 있는 사진이 아직 없어요.<br>Galaxy라면 ZIP 압축 파일로 가져와보세요.</div>';
+      :'<div class="empty"><span class="big-ico">🗺️</span>위치가 있는 사진이 아직 없어요.<br>Galaxy라면 카카오톡 안에서 열어 골라보고, 안 되면 ZIP으로 가져와보세요.</div>';
   }else if(activeTab==="months"){
     if(!state.stops.length){body.innerHTML='<div class="empty">월별 데이터가 없어요.</div>';return;}
     let html="",lastKey=null;
@@ -1331,11 +1354,9 @@ async function diagnose(file){
   let verdict;
   if(hasGps)verdict='<div class="note green"><b>정상입니다.</b> 이 방식으로 고르면 위치가 읽혀요. 같은 방식으로 전체 사진을 골라주세요.</div>';
   else if(ex.model||ex.date)verdict='<div class="note red"><b>날짜·기기 정보는 있는데 위치만 지워져 있어요.</b> '+
-    '안드로이드 사진 선택창이 위치를 제거한 전형적인 모습이에요.<br>'+
-    'Galaxy가 브라우저로 넘길 때 위치만 지운 전형적인 모습이에요. 파일 앱으로 골라도 마찬가지예요.<br>'+
-    '<b>내 파일 → DCIM → Camera → 전체 선택 → ⋮ → 압축</b>으로 ZIP을 만들어, 그 ZIP으로 다시 진단하거나 바로 가져와보세요.</div>';
+    '사진을 브라우저로 넘길 때 위치만 지워진 전형적인 모습이에요.<br>'+GPS_TIP+'</div>';
   else verdict='<div class="note red"><b>메타데이터가 거의 없어요.</b> 메신저·SNS를 거친 사본이거나 스크린샷일 수 있어요. '+
-    '카메라 원본(DCIM/Camera)을 ZIP으로 압축해 다시 진단해보세요.</div>';
+    '카메라 원본(DCIM/Camera)으로 다시 진단해보세요.<br>'+GPS_TIP+'</div>';
   out.innerHTML="<h3>사진 1장 진단 결과</h3>"+verdict+
     '<table class="diag-table">'+rows.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>").join("")+"</table>";
   out.scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -2725,6 +2746,7 @@ const fullscreen=(function(){
   return{enter,exit};
 })();
 $("pickFileApp").addEventListener("click",()=>$("inFileApp").click());
+$("pickKakao").addEventListener("click",()=>$("inAlbum").click());
 $("pickAlbum").addEventListener("click",()=>$("inAlbum").click());
 $("pickFolder").addEventListener("click",()=>$("inFolder").click());
 $("btnDiag").addEventListener("click",()=>$("inDiag").click());

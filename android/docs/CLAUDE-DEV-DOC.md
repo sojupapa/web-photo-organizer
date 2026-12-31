@@ -7,7 +7,8 @@
   WebView 안의 기존 지도 쇼 HTML(assets/index.html)에 JS 브리지로 주입한다.
 - 전용 프로젝트. 문원(munwon)·과천 아이스크루즈·모니터링 앱과 분리. repo: sojupapa/web-photo-organizer (android/ 하위).
 
-## 현재 상태 (v1.5, versionCode 6)
+## 현재 상태 (v1.6, versionCode 7 — 소스만 수정, APK 미빌드)
+- v1.6: 카카오톡 우선 안내, ZIP 카드 맨 아래로, CNAME 추가 (맨 아래 변경 기록 참고).
 - v1.5: 요약 카드 PNG 저장, 피날레 겹침 수정 (맨 아래 변경 기록 참고). 실기기 확인은 아직 안 함.
 - v1.4: 전체화면, 요약 카드 저장·공유, 상세 지명 (맨 아래 변경 기록 참고). 실기기 확인은 아직 안 함.
 - v1.3: 3D 지도 쇼, 무료 음원 스트리밍 (아래 변경 기록 참고). 실기기 확인은 아직 안 함.
@@ -169,3 +170,12 @@
 - 네이티브: 이름에 .png가 없으면 붙인다. 고정 이름이라 겹칠 수 있어, 이름 충돌로 실패하거나(API 29+) 파일이 이미 있으면(API 28 이하) 시각을 붙인다.
 - 피날레: `setFinale()`이 `.stage-shell.fin`을 함께 켜서 HUD·stage-bar·음악 창을 감춘다. 모바일은 콜라주·통계를 줄이고 넘치면 스크롤.
 - 검증: `node --check`, jsdom 시나리오(웹·카카오톡 UA·Web Share·앱 브리지), APK 서명·정렬. 실제 브라우저 화면과 실기기는 미확인.
+
+## 변경 기록 v1.6 (2026-12-31, versionCode 7)
+요구사항: docs/FEEDBACK-KAKAO-DOMAIN.md
+
+- 사용자 실기기 확인: 카카오톡 내부 브라우저에서는 사진 위치가 읽힌다. 일반 브라우저(삼성 브라우저·Chrome)에서는 지워진다.
+- 카드 순서: 카카오톡(`pickKakao`, `inAlbum` 재사용) → 사진첩 → 파일 앱 → 컴퓨터 폴더 → ZIP. 카드 위에 일반 브라우저 경고(`browserWarn`).
+- 위치를 못 읽었을 때의 안내는 `GPS_TIP` 하나로 모았다. 카카오톡 → ZIP 순서이고, 이미 카카오톡 안(`IN_KAKAO`)이면 ZIP만 안내한다.
+- repo 루트 `CNAME`: map.icecrews.com (GitHub Pages). DNS는 사용자가 추가한다.
+- 검증: 카드 순서·id 중복·동기화만 grep/cmp로 확인. **`node --check`, APK 빌드, 배포 폴더 교체는 실행 권한이 없어 미완료.**
